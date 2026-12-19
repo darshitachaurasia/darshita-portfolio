@@ -1,14 +1,12 @@
 (()=>{
  const one=s=>document.querySelector(s)
- const work=one('.workbench'),stage=one('.work-stage'),control=one('#auto-work')
+ const work=one('.workbench'),stage=one('.work-stage')
  const rows=[...work.querySelectorAll('.work-row')],panels=[...work.querySelectorAll('.show-item')]
  let current=0,timer,active=false,manual=false,hover=false
  const paused=()=>document.body.classList.contains('paused')
  const update=()=>{
   clearTimeout(timer)
   stage.classList.remove('running')
-  control.hidden=paused()
-  control.textContent=manual?'Play tour':'Pause tour'
   if(document.querySelector('.focus-room[open]')||stage.querySelector(':focus-visible')||paused()||manual||hover||!active||document.hidden||document.body.classList.contains('browsing'))return
   void stage.offsetWidth
   stage.classList.add('running')
@@ -38,7 +36,7 @@
  stage.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse'){hover=true;update()}})
  stage.addEventListener('pointerleave',()=>{hover=false;update()})
  stage.addEventListener('focusin',update);stage.addEventListener('focusout',()=>queueMicrotask(update));document.addEventListener('close',()=>setTimeout(update,0),true)
- control.onclick=()=>{manual=!manual;hover=false;update()}
+ window.addEventListener('click',()=>{manual=true;update()},{capture:true,once:true})
  new IntersectionObserver(([entry])=>{active=entry.isIntersecting;update()},{threshold:.2}).observe(stage)
  new MutationObserver(update).observe(document.body,{attributes:true,attributeFilter:['class']})
  document.addEventListener('visibilitychange',update)

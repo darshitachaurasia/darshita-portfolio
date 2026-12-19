@@ -133,6 +133,7 @@ new MutationObserver(waveCalendar).observe($('#calendar'),{childList:true})
   $('#flow-text').textContent=descriptions[i]
  }
  select(0)
+ window.addEventListener('click',()=>{machine.dataset.manual='yes'},{capture:true,once:true})
  buttons.forEach((b,i)=>b.onclick=()=>{select(i);machine.dataset.manual='yes'})
  setInterval(()=>{
   if(!paused&&!document.hidden&&$('#home').classList.contains('onstage')&&links.inert&&!machine.dataset.manual&&!machine.matches(':focus-within'))select((step+1)%3)
@@ -146,30 +147,43 @@ new MutationObserver(waveCalendar).observe($('#calendar'),{childList:true})
 })()
 
 ;(()=>{
-const play=document.querySelector('#watch')
-let running=false,token=0
-function stop(){running=false;play.setAttribute('aria-label','Play guided tour');token++;play.textContent='▶ Tour'}
-play.onclick=()=>{
- if(running)return stop()
- const doc=document,win=window
- if(doc.body.classList.contains('paused'))doc.querySelector('#motion').click()
- running=true;play.setAttribute('aria-label','Stop guided tour');play.textContent='Ⅱ Stop'
- const id=++token
- const stops=['#home','#skills','#activity','#achievements','#experience','.job-stack','.wellness','#projects','#opensource','#contact']
- let index=0,start=performance.now(),a=win.scrollY
- function tick(now){
-  if(!running||id!==token)return
-  let el=doc.querySelector(stops[index])
-  let b=Math.min(doc.documentElement.scrollHeight-win.innerHeight,Math.max(0,el.getBoundingClientRect().top+win.scrollY-62))
-  const duration=Math.max(900,Math.abs(b-a)*(stops[index]==='.wellness'?3.2:1.4)),p=Math.min(1,(now-start)/duration)
-  win.scrollTo({top:a+(b-a)*(.5-.5*Math.cos(Math.PI*p)),behavior:'instant'})
-  if(now-start>duration+1450){
-   if(++index>=stops.length)return stop()
-   a=win.scrollY;start=now
-  }
-  requestAnimationFrame(tick)
+ const stops=['#skills','#activity','#achievements','#experience','.job-stack','.wellness','#projects','#opensource','#contact']
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)')
+ let index=0,delay,frame,stopped=false
+ function stop(){
+  stopped=true
+  clearTimeout(delay)
+  cancelAnimationFrame(frame)
  }
- requestAnimationFrame(tick)
-}
-{for(const type of ['wheel','touchstart','keydown','pointerdown'])window.addEventListener(type,e=>{if(e.target!==play)stop()},{passive:true})}
+ for(const type of ['pointerdown','touchstart','wheel','keydown','click','hashchange','pagehide']){
+  window.addEventListener(type,stop,{capture:true,passive:true,once:true})
+ }
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()})
+ reduced.addEventListener('change',stop)
+ function advance(){
+  if(stopped||paused||reduced.matches||document.hidden||location.hash)return
+  const from=window.scrollY
+  if(index===0&&from>2)return
+  while(index<stops.length){
+   const selector=stops[index++],section=$(selector)
+   if(!section)continue
+   const top=section.getBoundingClientRect().top+from-$('header').offsetHeight
+   const to=Math.min(top,document.documentElement.scrollHeight-window.innerHeight)
+   if(to<=from+2)continue
+   const start=performance.now()
+   const duration=Math.min(3200,Math.max(900,(to-from)*(selector==='.wellness'?3.2:1.4)))
+   function tick(now){
+    if(stopped||paused)return
+    const p=Math.min(1,Math.max(0,(now-start)/duration))
+    window.scrollTo({top:from+(to-from)*(.5-.5*Math.cos(Math.PI*p)),behavior:'instant'})
+    if(p<1)frame=requestAnimationFrame(tick)
+    else if(index<stops.length)delay=setTimeout(advance,selector==='#skills'||selector==='#projects'?4500:1500)
+   }
+   frame=requestAnimationFrame(tick)
+   return
+  }
+ }
+ window.addEventListener('load',()=>{
+  if(!stopped&&!paused&&!reduced.matches&&!location.hash)delay=setTimeout(advance,3000)
+ },{once:true})
 })()

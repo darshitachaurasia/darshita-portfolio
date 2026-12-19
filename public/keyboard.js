@@ -166,13 +166,12 @@ for(const button of plate.querySelectorAll('button')){
  button.append(cap)
 }
 // The tour uses the same press, project and lighting as a manual selection.
-const tour=$('#tour')
+let tourDismissed=false
 let entered=false,timer=null,nextKey=0
 function stopTour(){
  clearTimeout(timer)
  timer=null
  panel.setAttribute('aria-live','polite')
- tour.textContent=nextKey?'Resume tour':'Play tour'
 }
 function takeControl(){
  entered=true
@@ -188,14 +187,9 @@ function stepTour(){
 function startTour(delay){
  entered=true
  panel.setAttribute('aria-live','off')
- tour.textContent='Pause tour'
  timer=setTimeout(stepTour,delay)
 }
-tour.addEventListener('click',()=>{
- if(timer!==null)stopTour()
- else if(moving())startTour(0)
-})
-tour.hidden=!moving()
+window.addEventListener('click',()=>{tourDismissed=true;takeControl()},{capture:true,once:true})
 plate.addEventListener('pointerdown',takeControl)
 panel.addEventListener('pointerdown',stopTour)
 $('.evidence').addEventListener('focusin',stopTour)
@@ -206,7 +200,7 @@ const tourObserver=new IntersectionObserver(([entry])=>{
   entered=false
   nextKey=0
   stopTour()
- }else if(entry.intersectionRatio>=.62&&!entered&&moving()){
+ }else if(entry.intersectionRatio>=.62&&!tourDismissed&&!entered&&moving()){
   startTour(980)
  }else if(entry.intersectionRatio<.35&&timer!==null)stopTour()
 },{threshold:[0,.35,.62]})
@@ -259,7 +253,6 @@ observer.observe($('.console'))
 document.querySelector('#motion').addEventListener('click',()=>{
  resetTilt()
  stopTour()
- tour.hidden=!moving()
  if(!moving())root.getAnimations({subtree:true}).forEach(a=>a.cancel())
 })
 select(0,false)
