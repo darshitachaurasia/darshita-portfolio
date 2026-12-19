@@ -302,20 +302,6 @@ body:not(.paused) #keys.played button{animation:land .46s var(--delay) cubic-bez
  75%{transform:perspective(1250px) rotateX(2deg);filter:brightness(1.05)}
  to{transform:perspective(1250px) rotateX(0);filter:brightness(1)}
 }
-/* Keep the wave on the caps so keyboard focus and button hit areas stay put. */
-body:not(.paused) .plate.typing .cap{
- animation:autoPress 420ms calc(.98s + var(--press-delay)) cubic-bezier(.22,.68,.32,1)
-}
-@keyframes autoPress{
- 0%,100%{filter:brightness(1)}
- 24%{
-  transform:translateZ(0) translateY(3px);
-  box-shadow:0 1px var(--wall),inset 0 0 20px var(--tint,var(--glow)),0 0 14px var(--tint,var(--glow));
-  border-color:white;filter:brightness(1.6)
- }
- 60%{
-  transform:translateZ(calc(var(--depth) + 2px)) translateY(-5px);
-  box-shadow:0 3px var(--edge),0 6px var(--wall),0 0 16px var(--tint,var(--glow));
-  border-color:var(--tint,var(--glow));filter:brightness(1.25)
- }
-}
+#tour{color:white;border:1px solid #ffffff50;border-radius:16px;padding:1px 10px;background:#ffffff14;min-width:94px;min-height:24px}
+#tour:hover{background:#ffffff30}
+@media(max-width:620px){#tour{min-width:80px;min-height:24px}.systembar{height:32px}}

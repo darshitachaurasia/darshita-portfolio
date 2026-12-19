@@ -86,8 +86,8 @@ art.p=art.t
 const board=$('#keys'),panel=$('.screen'),buttons=[]
 let selected=-1
 const moving=()=>!document.body.classList.contains('paused')
-function select(i,animate=true){
- if(animate)takeControl()
+function select(i,animate=true,automatic=false){
+ if(animate&&!automatic)takeControl()
  if(i===selected&&!animate)return
  const [name,type,work,description,path]=skills[i]
  const [category,tint]=categories[type], [title,url]=projects[work]
@@ -151,38 +151,52 @@ for(const button of plate.querySelectorAll('button')){
  cap.append(...button.childNodes)
  button.append(cap)
 }
-// Snake across each row, then finish on the spacebar without changing projects.
-const sequence=[
- ...buttons.slice(0,10),...buttons.slice(10,20).reverse(),
- ...buttons.slice(20,29),...buttons.slice(29).reverse(),
- $('#prev-skill'),$('#next-skill'),$('#shuffle')
-]
-sequence.forEach((button,index)=>{
- button.style.setProperty('--press-delay',index*86+'ms')
-})
-let entered=false
-function stopWave(){
- plate.classList.remove('typing')
+// The tour uses the same press, project and lighting as a manual selection.
+const tour=$('#tour')
+let entered=false,timer=null,nextKey=0
+function stopTour(){
+ clearTimeout(timer)
+ timer=null
+ panel.setAttribute('aria-live','polite')
+ tour.textContent=nextKey?'Resume tour':'Play tour'
 }
 function takeControl(){
  entered=true
- stopWave()
+ nextKey=0
+ stopTour()
 }
-plate.addEventListener('pointerdown',takeControl)
-plate.addEventListener('click',takeControl,true)
-$('#shuffle').firstElementChild.addEventListener('animationend',e=>{
- if(e.animationName==='autoPress')stopWave()
+function stepTour(){
+ if(!moving()||document.hidden||document.body.classList.contains('browsing'))return stopTour()
+ if(nextKey===buttons.length){takeControl();return}
+ select(nextKey++,true,true)
+ timer=setTimeout(stepTour,1450)
+}
+function startTour(delay){
+ entered=true
+ panel.setAttribute('aria-live','off')
+ tour.textContent='Pause tour'
+ timer=setTimeout(stepTour,delay)
+}
+tour.addEventListener('click',()=>{
+ if(timer!==null)stopTour()
+ else if(moving())startTour(0)
 })
-const waveObserver=new IntersectionObserver(([entry])=>{
+tour.hidden=!moving()
+plate.addEventListener('pointerdown',takeControl)
+panel.addEventListener('pointerdown',stopTour)
+$('#work-link').addEventListener('focus',stopTour)
+$('#work-link').addEventListener('pointerenter',stopTour)
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stopTour()})
+const tourObserver=new IntersectionObserver(([entry])=>{
  if(!entry.isIntersecting){
   entered=false
-  stopWave()
- }else if(entry.intersectionRatio>=.65&&!entered&&moving()){
-  entered=true
-  plate.classList.add('typing')
- }
-},{threshold:[0,.65]})
-waveObserver.observe(board)
+  nextKey=0
+  stopTour()
+ }else if(entry.intersectionRatio>=.62&&!entered&&moving()){
+  startTour(980)
+ }else if(entry.intersectionRatio<.35&&timer!==null)stopTour()
+},{threshold:[0,.35,.62]})
+tourObserver.observe($('.console'))
 function resetTilt(){
  root.style.removeProperty('--light')
 }
@@ -212,7 +226,8 @@ $('#next-skill').onclick=()=>select((selected+1)%skills.length)
 document.addEventListener('keydown',e=>{
  if(e.defaultPrevented||e.repeat||e.isComposing||e.altKey||e.ctrlKey||e.metaKey||document.body.classList.contains('browsing')||e.target.closest('input,textarea,select,[contenteditable]'))return
  const r=board.getBoundingClientRect()
- if(r.top>innerHeight*.78||r.bottom<innerHeight*.22)return
+ if(timer===null&&!root.contains(e.target)&&(r.top>innerHeight*.78||r.bottom<innerHeight*.22))return
+ if(r.top>=innerHeight||r.bottom<=0)return
  if(e.key===' '&&root.contains(e.target)&&!e.target.closest('a,button')){e.preventDefault();hold(e,$('#shuffle'));shuffle();return}
  if(e.key===' '&&e.target===document.body&&r.top>=0&&r.bottom<=innerHeight){e.preventDefault();hold(e,$('#shuffle'));shuffle();return}
  if(e.key.length!==1)return
@@ -229,7 +244,8 @@ const observer=new IntersectionObserver(entries=>{
 observer.observe($('.console'))
 document.querySelector('#motion').addEventListener('click',()=>{
  resetTilt()
- stopWave()
+ stopTour()
+ tour.hidden=!moving()
  if(!moving())root.getAnimations({subtree:true}).forEach(a=>a.cancel())
 })
 select(0,false)
