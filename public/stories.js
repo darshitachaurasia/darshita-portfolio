@@ -12,7 +12,7 @@
   if(paused()||manual||hover||!active||document.hidden||document.body.classList.contains('browsing'))return
   void stage.offsetWidth
   stage.classList.add('running')
-  timer=setTimeout(()=>display((current+1)%rows.length),7600)
+  timer=setTimeout(()=>display((current+1)%rows.length),3000)
  }
  function display(i){
   current=i
