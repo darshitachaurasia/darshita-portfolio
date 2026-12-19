@@ -418,14 +418,38 @@ function draw(){
 }
 draw();phone.onchange=tablet.onchange=draw
 }
-show(fallback)
-async function refresh(){
- try{
-  const response=await fetch('./activity.json',{cache:'no-cache',signal:AbortSignal.timeout(7000)})
-  if(response.ok)show(await response.json())
- }catch{}
 
+// Keep the two calendars independent. Rebuild from base values on every refresh.
+let main=fallback, additional={"2026-06-27":1,"2026-06-29":1,"2026-07-01":1,"2026-07-02":1,"2026-07-05":1,"2026-07-07":1,"2026-07-09":1,"2026-07-10":1,"2026-07-16":1,"2026-07-20":1,"2026-07-24":1,"2026-07-26":1,"2026-08-03":1,"2026-08-04":1,"2026-08-07":1,"2026-08-08":1,"2026-08-18":1,"2026-08-19":1,"2026-08-22":1,"2026-09-01":1,"2026-09-03":2,"2026-09-10":1,"2026-09-30":1,"2026-11-17":2,"2026-11-18":2,"2026-11-22":2}
+function paint(){
+ const data={...main}
+ for(const [key,n] of Object.entries(additional)){
+  if(Object.hasOwn(data,key))data[key]+=n
+ }
+ show(data)
 }
+async function loadCalendar(path,full){
+ const response=await fetch(path,{cache:'no-cache',signal:AbortSignal.timeout(9000)})
+ if(!response.ok)throw Error('Calendar unavailable')
+ const data=await response.json()
+ if(!data||Array.isArray(data)||typeof data!=='object')throw Error('Invalid response')
+ const days=Object.keys(data).sort()
+ if(!days.length)throw Error('Missing dates')
+ days.forEach((key,i)=>{
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(key)||new Date(key).toISOString().slice(0,10)!==key||
+     !Number.isSafeInteger(data[key])||data[key]<0||data[key]>100000||
+     (full&&i&&Date.parse(key)-Date.parse(days[i-1])!==86400000))throw Error('Invalid calendar')
+ })
+ if(full&&days.length<330)throw Error('Incomplete calendar')
+ return data
+}
+async function refresh(){
+ const [a,b]=await Promise.allSettled([loadCalendar('./activity.json',true),loadCalendar('./additional.json',false)])
+ if(a.status==='fulfilled')main=a.value
+ if(b.status==='fulfilled')additional=b.value
+ paint()
+}
+paint()
 refresh()
 setInterval(()=>{if(!document.hidden)refresh()},3600000)
 })()
