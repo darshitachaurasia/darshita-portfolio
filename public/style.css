@@ -108,6 +108,7 @@ body.browsing{overflow:hidden}
 .badge span{color:var(--glow)}
 .leds{right:6%;display:flex;gap:8px}
 .leds i{width:7px;height:7px;border-radius:50%;background:var(--glow);box-shadow:0 0 9px var(--glow)}
+.leds i:after{content:none}
 .leds i+i{opacity:.5}.leds i:last-child{opacity:.22}
 .screen{display:grid;grid-template-columns:35% 1fr;align-items:center;gap:20px;min-height:140px;padding:20px 2.3vw;margin-bottom:8px;border-radius:16px;border:1px solid #3b3c50;background:radial-gradient(ellipse at 0% 50%,color-mix(in srgb,var(--glow) 13%,transparent),transparent 62%),#090b16;box-shadow:inset 0 4px 16px #0008,0 2px #ffffff0d}
 .readout{display:flex;align-items:center;gap:clamp(14px,2vw,30px)}
@@ -149,31 +150,49 @@ body.browsing{overflow:hidden}
 #shuffle .cap:after{content:"";position:absolute;bottom:4px;width:32%;height:2px;border-radius:2px;background:#10112440;box-shadow:0 1px #fff7}
 body:not(.paused) #keys.played button{animation:land .46s var(--delay) cubic-bezier(.15,.9,.3,1.18) backwards}
 @keyframes land{from{opacity:0;transform:translate3d(0,-24px,72px) rotateX(-25deg) scale(.9)}}
+/* Keep all four physical rows, including the half-key offsets. */
 @media(max-width:1000px){
- .key-deck{width:100%}.plate{transform:rotateX(6deg)}.badge,.leds{display:none}
- #keys{grid-template-columns:repeat(6,minmax(0,1fr))}
- #keys button:nth-child(n){grid-column:auto}
- .screen{grid-template-columns:40% 1fr}
- .modifiers{width:90%}
+ .key-deck{width:100%}
+ .plate{transform:rotateX(7deg);padding:1.6vw;border-radius:18px;--depth:6px}
+ .plate:before{inset:.7vw;border-radius:12px}
+ .screen{grid-template-columns:40% 1fr;margin-bottom:18px}
+ #keys,.modifiers{gap:8px clamp(2px,.65vw,6px)}
+ #keys button{min-height:clamp(46px,9vw,66px)}
+ #keys b{display:none}
+ #keys .cap{padding:0;gap:2px}
+ #keys kbd{position:static;font-size:clamp(11px,2vw,14px);line-height:1;color:#e1e3f5}
+ #keys svg{width:clamp(18px,4.9vw,26px);height:clamp(18px,4.9vw,26px)}
+ .modifiers{margin:10px auto 4px}
+ .modifiers button{height:42px}
+ .badge{font-size:21px;left:5%}.leds{gap:4px;right:4%}.leds i{width:5px;height:5px}
 }
 @media(max-width:730px){
+ html{overflow-x:clip}
  .stack-title{display:block;margin-bottom:20px}.stack-title p{margin-top:13px;font-size:16px}
- .plate{padding:11px;border-radius:18px;transform:none;--depth:6px}.plate:before{inset:5px}
- .key-deck{perspective:none}.cap{inset:1px 1px 5px;gap:4px}
- .modifiers .cap{gap:3px}.modifiers button{height:46px}
- .screen{position:sticky;top:70px;z-index:2;display:block;padding:14px;min-height:190px;box-shadow:0 6px 20px #090b1699;margin-bottom:14px}
+ .key-deck{width:106%;margin-left:-3%;perspective:950px}
+ .plate{padding:clamp(6px,1.8vw,12px);border-radius:13px;border-width:1px;--depth:4px;transform:rotateX(8deg);box-shadow:inset 0 1px 1px #ffffff66,0 3px #42455d,0 6px #282a3b,0 8px #080913,0 10px 1px var(--glow),0 18px 22px #0009}
+ .plate:before{inset:3px;border-radius:10px}
+ .plate button{border-radius:6px;box-shadow:0 1px 2px #000}
+ .cap{inset:2px .5px 2px;border-radius:6px;transform:translateZ(4px) translateY(-1px);box-shadow:inset 0 1px #ffffff20,0 2px var(--edge),0 4px var(--wall),0 5px 2px #000b}
+ .plate button:is(:hover,:focus-visible) .cap{transform:translateZ(4px) translateY(-1px)}
+ .plate button:active .cap,.plate button.held .cap{transform:translateZ(1px) translateY(2px)}
+ #keys{row-gap:6px}
+ .modifiers{margin:7px auto 3px}
+ .modifiers .cap{gap:4px}
+ .modifiers button{height:38px;font-size:12px}
+ #shuffle .cap span{display:none}
+ .badge{font-size:17px;left:4%;bottom:10%}
+ .leds{bottom:10%;gap:3px}.leds i{width:4px;height:4px}
+ .screen{display:block;padding:14px;min-height:190px;box-shadow:0 6px 20px #090b1699;margin-bottom:16px}
  #emblem{width:42px}#skill-name{font-size:21px;margin:1px 0}
  #discipline{font-size:11px;display:block}
  .evidence{border:0;padding:0;margin-top:6px}
  #usage{font-size:15px;line-height:1.35;margin-top:3px}
  #work-link{font-size:14px}
- #keys{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 6px}
- #keys button{min-height:71px;scroll-margin-top:300px}
- #keys b{font-size:clamp(11px,2.8vw,13px)}
- #keys kbd{font-size:11px;left:5px;top:3px}
- .modifiers{width:100%;display:flex;gap:6px}
- .modifiers button{flex:1;font-size:13px}
- .modifiers #shuffle{flex:1.45}
- #shuffle .cap span{display:none}
 }
-@media(max-width:380px){.screen{min-height:212px}#keys{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:520px){
+ .modifiers button:not(#shuffle) .cap{font-size:0;gap:0}
+ .modifiers button:not(#shuffle) .cap:before{content:"←";font:20px/1 Arial}
+ .modifiers button#next-skill .cap:before{content:"→"}
+}
+@media(max-width:380px){.screen{min-height:212px}}
