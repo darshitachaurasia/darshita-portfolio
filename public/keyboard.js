@@ -87,6 +87,7 @@ const board=$('#keys'),panel=$('.screen'),buttons=[]
 let selected=-1
 const moving=()=>!document.body.classList.contains('paused')
 function select(i,animate=true){
+ if(animate)takeControl()
  if(i===selected&&!animate)return
  const [name,type,work,description,path]=skills[i]
  const [category,tint]=categories[type], [title,url]=projects[work]
@@ -150,6 +151,38 @@ for(const button of plate.querySelectorAll('button')){
  cap.append(...button.childNodes)
  button.append(cap)
 }
+// Snake across each row, then finish on the spacebar without changing projects.
+const sequence=[
+ ...buttons.slice(0,10),...buttons.slice(10,20).reverse(),
+ ...buttons.slice(20,29),...buttons.slice(29).reverse(),
+ $('#prev-skill'),$('#next-skill'),$('#shuffle')
+]
+sequence.forEach((button,index)=>{
+ button.style.setProperty('--press-delay',index*86+'ms')
+})
+let entered=false
+function stopWave(){
+ plate.classList.remove('typing')
+}
+function takeControl(){
+ entered=true
+ stopWave()
+}
+plate.addEventListener('pointerdown',takeControl)
+plate.addEventListener('click',takeControl,true)
+$('#shuffle').firstElementChild.addEventListener('animationend',e=>{
+ if(e.animationName==='autoPress')stopWave()
+})
+const waveObserver=new IntersectionObserver(([entry])=>{
+ if(!entry.isIntersecting){
+  entered=false
+  stopWave()
+ }else if(entry.intersectionRatio>=.65&&!entered&&moving()){
+  entered=true
+  plate.classList.add('typing')
+ }
+},{threshold:[0,.65]})
+waveObserver.observe(board)
 function resetTilt(){
  root.style.removeProperty('--light')
 }
@@ -196,6 +229,7 @@ const observer=new IntersectionObserver(entries=>{
 observer.observe($('.console'))
 document.querySelector('#motion').addEventListener('click',()=>{
  resetTilt()
+ stopWave()
  if(!moving())root.getAnimations({subtree:true}).forEach(a=>a.cancel())
 })
 select(0,false)
