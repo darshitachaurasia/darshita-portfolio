@@ -3,7 +3,7 @@ let paused=matchMedia('(prefers-reduced-motion: reduce)').matches
 function controls(){body.classList.toggle('paused',paused);motion.textContent=paused?'▷':'Ⅱ';motion.title=paused?'Play animations':'Pause animations';motion.setAttribute('aria-label',motion.title);if(paused)$('#intro')?.remove()}
 controls()
 motion.onclick=()=>{paused=!paused;controls()}
-$('#theme').onclick=()=>body.classList.toggle('light')
+$('#theme').onclick=()=>$('#theme').setAttribute('aria-pressed',body.classList.toggle('light'))
 const backdrop=$('#shade'), cards=[...links.querySelectorAll('a')]
 function toggle(open){
  links.inert=!open
@@ -44,65 +44,6 @@ $('.logo').onclick=()=>toggle(false)
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!links.inert){toggle(false);menu.focus()}})
 let io=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){e.target.classList.remove('waiting');io.unobserve(e.target)}}))
 document.querySelectorAll('article,.job,section:not(#home)>h2,.stack-title h2').forEach(el=>{if(!paused){el.classList.add('appear','waiting');io.observe(el)}})
-const tau=2*Math.PI,{sin,cos,sqrt,random:r}=Math
-function ctx(canvas,w,h){canvas.width=w;canvas.height=h;return canvas.getContext('2d')}
-const world=ctx($('#world'),1400,1400),map=ctx(document.createElement('canvas'),1400,1400)
-map.translate(700,700)
-function glow(c,x,y,R,color){let g=c.createRadialGradient(x,y,0,x,y,R);g.addColorStop(0,color);g.addColorStop(1,'transparent');c.fillStyle=g;c.fillRect(x-R,y-R,R*2,R*2)}
-function dot(c,x,y,size){c.beginPath();c.arc(x,y,size,0,tau);c.fill()}
-glow(map,0,0,690,'#6844e888')
-function rings(front){
-for(let j=0;j<165;j++){
-let a=408+r()*238
-if(a>523&&a<542||a>582&&a<608)continue
-map.strokeStyle='rgba(179,159,255,'+(.025+r()*.18)+')';map.lineWidth=r()*2
-map.beginPath();map.ellipse(0,0,a,a*.22,0,front?0:Math.PI,front?Math.PI:tau);map.stroke()}
-for(let i=0;i<24500;i++){let a=401+r()*250,t=(front?0:Math.PI)+r()*Math.PI
-if(a>523&&a<542||a>582&&a<608)continue
-map.fillStyle=i%4?'#aa8dff':'#fff';map.globalAlpha=.15+r()*.8
-dot(map,a*cos(t),a*.22*sin(t)+(r()-.5)*15,r()**4*2.1+.35)}
-map.globalAlpha=1}
-rings(false)
-let g=map.createRadialGradient(-240,-270,0,-110,-125,510)
-;['#f6efff','#baa2ff','#7552de','#352679','#100d30','#070811'].forEach((v,i)=>g.addColorStop(i/5,v))
-map.fillStyle=g;dot(map,0,0,335)
-map.save();map.clip()
-for(let i=0;i<125000;i++){
-let x=r()*670-335,y=r()*670-335,z=sqrt(335**2-x*x-y*y);if(!z)continue
-let v=y+.12*z+3*sin(x*.018+y*.07)+sin(x*.04+y*.13)*1.3
-map.globalAlpha=r()*.53;map.fillStyle=sin(v*.055)+sin(v*.17)*.55+sin(v*.94)*.45+r()*.8>.5?'#e9ddff':'#180743'
-map.fillRect(x,y,r()*4+1,r()*2+.45)}
-let shade=map.createRadialGradient(170,205,30,170,205,560)
-shade.addColorStop(0,'#030511fa');shade.addColorStop(.55,'#08031e96');shade.addColorStop(1,'transparent')
-map.globalAlpha=1;map.fillStyle=shade;map.fillRect(-340,-340,680,680)
-map.restore()
-map.strokeStyle='#d8c7ff88';map.lineWidth=2;map.beginPath();map.arc(0,0,335,2.8,5.9);map.stroke()
-rings(true)
-const sky=$('#sky'),stars=Array.from({length:440},()=>[r(),r(),r()**4*1.35+.35,r()*tau])
-let sc;onresize=()=>{sc=ctx(sky,innerWidth*1.5,innerHeight*1.5);sc.scale(1.5,1.5)};onresize()
-let px=0,py=0,x=0,y=0,show=false,trail=$('#trail')
-onpointermove=e=>{px=e.clientX;py=e.clientY;if(!show){x=px;y=py}show=e.pointerType==='mouse'}
-document.onmouseleave=()=>show=false
-let frozen="",last=-100,t=0,start=performance.now()
-function frame(now){
-requestAnimationFrame(frame)
-if(now-last<30)return
-let state=[innerWidth,innerHeight,scrollY,body.className].join(",");if(paused&&state===frozen)return;frozen=paused?state:""
-if(!paused)t+=Math.min(50,now-last)/1000
-last=now
-x+=(px-x)*.29;y+=(py-y)*.29
-trail.style.display=show&&!paused?'block':'none'
-trail.style.transform='translate('+(x-7)+'px,'+(y-7)+'px) rotate('+Math.atan2(py-y,px-x)+'rad) scaleX('+Math.min(4,1+Math.hypot(px-x,py-y)/35)+')'
-let dx=show&&!paused?x/innerWidth-.5:0,dy=show&&!paused?y/innerHeight-.5:0
-sc.clearRect(0,0,innerWidth,innerHeight);sc.fillStyle=body.classList.contains('light')?'#6146aa':'#eeeaff'
-for(let [u,v,s,a] of stars){sc.globalAlpha=.54+.35*sin(a+t);let X=u*innerWidth+dx*s*10,Y=(v*innerHeight+innerHeight-((paused?0:scrollY)*s*.11+t*s)%innerHeight)%innerHeight;dot(sc,X,Y,s);if(s>1.66){sc.fillRect(X-.5,Y-6,1,12);sc.fillRect(X-5,Y-.5,10,1)}}
-if(scrollY<innerHeight*1.6){
-world.clearRect(0,0,1400,1400);world.save();world.translate(700+dx*55,700+sin(t)*15+dy*45);world.rotate(-.42+.04*sin(t*.55)+dy*.16+(paused?0:scrollY*.00055));world.drawImage(map.canvas,-700,-700)
-for(let j=0;j<4;j++){let a=j*1.65+t*.18,X=550*cos(a),Y=470*sin(a);glow(world,X,Y,30,'#ae93ff');world.fillStyle='#fcfaff';dot(world,X,Y,4+j)}
-world.restore()}
-}
-requestAnimationFrame(frame)
-
 document.querySelectorAll('article h3,.tech').forEach(el=>{
  el.setAttribute('aria-label',el.textContent)
  el.replaceChildren(...[...el.textContent].map((ch,i)=>{
@@ -144,3 +85,91 @@ function waveCalendar(){
 }
 waveCalendar()
 new MutationObserver(waveCalendar).observe($('#calendar'),{childList:true})
+
+
+// Exploded view of ConnectPro's three workflow stages.
+;(()=>{
+ const diagram=$('.diagram'), machine=$('.machine')
+ const repeat=(n,draw)=>Array.from({length:n},(_,i)=>draw(i)).join('')
+ const plate=(depth,index,label)=>{
+  const pins=repeat(23,i=>`<path d="M${8+i*7} ${6+i*3.5}v9" stroke-width="3" stroke="#87958f"/>`)
+  const tracks=repeat(9,i=>`<path d="M${-76+i*18} 80V${60-i*1.3}l10 -10V32" stroke-width="1.4"/><circle cx="${-76+i*18}" cy="81" r="2"/>`)
+  return `<g transform="translate(300 ${depth})"><g class="wafer w${index}">
+  <path d="M-180 0L0 90 180 0V18L0 108 -180 18Z" fill="url(#metal)" stroke="#789082"/>
+  <g transform="translate(0 90) scale(-1 -1) translate(0 -16)">${pins}</g>
+  <g transform="translate(0 90) scale(1 -1) translate(0 -16)">${pins}</g>
+  <path d="M-180 0L0 -90 180 0 0 90Z" fill="url(#silicon)" stroke="currentColor" stroke-width="2"/>
+  <path d="M-180 15L0 105 180 15" stroke="currentColor" class="rim" stroke-width="2"/>
+  <g transform="matrix(1 .5 -1 .5 0 0)">
+  <rect x="-84" y="-84" width="168" height="168" fill="url(#lattice)" stroke="currentColor"/>
+  ${repeat(4,i=>`<g transform="rotate(${90*i})" opacity=".68">${tracks}</g>`)}
+  <rect x="-48" y="-48" width="96" height="96" rx="5" fill="#121a17" stroke="currentColor"/>
+  <rect x="-42" y="-42" width="84" height="84" rx="4" fill="currentColor"/>
+  <path d="M-24 -16L-5 0 -24 16M5 16H24" stroke="#0d1711" stroke-width="7"/>
+  </g></g></g>
+  <g class="tag w${index}"><path d="${index===1?'M158 '+(depth+10)+'l-48 -48H22':'M442 '+(depth+10)+'l48 -48H578'}" stroke="currentColor"/>
+  <text x="${index===1?22:490}" y="${depth-48}">${label}</text></g>`
+ }
+ const wires=repeat(8,i=>{
+  let d=`M${300+i*16} ${405-i*8}l58 29h${32+i*4}l${150-i*12} ${75-i*6}`
+  return `<path d="${d}" stroke="currentColor" opacity=".38"/><path class="signal" style="animation-delay:-${i*.43}s" d="${d}" stroke="var(--accent)" stroke-width="2.5"/>`
+ })
+ diagram.innerHTML=`<svg viewBox="0 0 600 488" focusable="false"><defs>
+ <linearGradient id="metal"><stop stop-color="#26332f"/><stop offset=".495" stop-color="#59645e"/><stop offset=".505" stop-color="#141b18"/><stop offset="1" stop-color="#233129"/></linearGradient>
+ <linearGradient id="silicon" x2="1" y2=".75"><stop stop-color="#46534a"/><stop offset=".5" stop-color="#202e27"/><stop offset="1" stop-color="#101a16"/></linearGradient>
+ <pattern id="lattice" width="8" height="8" patternUnits="userSpaceOnUse"><path d="M0 8V0H8" stroke="#acccbe" opacity=".28"/></pattern>
+ </defs>
+ <g opacity=".66">${wires}<g transform="translate(600 0) scale(-1 1)">${wires}</g>
+ <path stroke-dasharray="3 6" d="M120 65V358M480 65V358M300 0V480"/></g>
+ ${plate(315,2,'03 RANK')}${plate(216,1,'02 SEARCH')}${plate(117,0,'01 PLAN')}
+ </svg>`
+ const descriptions=[$('#flow-text').textContent,'It searches 27 practice resources using both keywords and semantic similarity.','It combines the two rankings to suggest a practice problem for your next session.']
+ const buttons=[...machine.querySelectorAll('button')]
+ let step=0
+ function select(i){
+  step=i
+  machine.dataset.step=i
+  buttons.forEach((button,j)=>button.setAttribute('aria-pressed',i===j))
+  $('#flow-text').textContent=descriptions[i]
+ }
+ select(0)
+ buttons.forEach((b,i)=>b.onclick=()=>{select(i);machine.dataset.manual='yes'})
+ setInterval(()=>{
+  if(!paused&&!document.hidden&&$('#home').classList.contains('onstage')&&links.inert&&!machine.dataset.manual&&!machine.matches(':focus-within'))select((step+1)%3)
+ },4200)
+ diagram.onpointermove=e=>{
+  if(paused||e.pointerType!=='mouse')return
+  const r=diagram.getBoundingClientRect()
+  diagram.style.transform='perspective(900px) rotateY('+((e.clientX-r.left)/r.width-.5)*18+'deg) rotateX('+(0.5-(e.clientY-r.top)/r.height)*14+'deg)'
+ }
+ diagram.onpointerleave=()=>diagram.style.transform=''
+})()
+
+;(()=>{
+const play=document.querySelector('#watch')
+let running=false,token=0
+function stop(){running=false;play.setAttribute('aria-label','Play guided tour');token++;play.textContent='▶ Tour'}
+play.onclick=()=>{
+ if(running)return stop()
+ const doc=document,win=window
+ if(doc.body.classList.contains('paused'))doc.querySelector('#motion').click()
+ running=true;play.setAttribute('aria-label','Stop guided tour');play.textContent='Ⅱ Stop'
+ const id=++token
+ const stops=['#home','#projects','#experience','.job-stack','.wellness','#achievements','#opensource','#skills','#activity','#contact']
+ let index=0,start=performance.now(),a=win.scrollY
+ function tick(now){
+  if(!running||id!==token)return
+  let el=doc.querySelector(stops[index])
+  let b=Math.min(doc.documentElement.scrollHeight-win.innerHeight,Math.max(0,el.getBoundingClientRect().top+win.scrollY-62))
+  const duration=Math.max(900,Math.abs(b-a)*(index===4?3.2:1.4)),p=Math.min(1,(now-start)/duration)
+  win.scrollTo({top:a+(b-a)*(.5-.5*Math.cos(Math.PI*p)),behavior:'instant'})
+  if(now-start>duration+1450){
+   if(++index>=stops.length)return stop()
+   a=win.scrollY;start=now
+  }
+  requestAnimationFrame(tick)
+ }
+ requestAnimationFrame(tick)
+}
+{for(const type of ['wheel','touchstart','keydown','pointerdown'])window.addEventListener(type,e=>{if(e.target!==play)stop()},{passive:true})}
+})()

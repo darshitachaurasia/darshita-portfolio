@@ -9,7 +9,7 @@
   stage.classList.remove('running')
   control.hidden=paused()
   control.textContent=manual?'Play tour':'Pause tour'
-  if(paused()||manual||hover||!active||document.hidden||document.body.classList.contains('browsing'))return
+  if(document.querySelector('.focus-room[open]')||stage.querySelector(':focus-visible')||paused()||manual||hover||!active||document.hidden||document.body.classList.contains('browsing'))return
   void stage.offsetWidth
   stage.classList.add('running')
   timer=setTimeout(()=>display((current+1)%rows.length),1500)
@@ -37,6 +37,7 @@
  })
  stage.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse'){hover=true;update()}})
  stage.addEventListener('pointerleave',()=>{hover=false;update()})
+ stage.addEventListener('focusin',update);stage.addEventListener('focusout',()=>queueMicrotask(update));document.addEventListener('close',()=>setTimeout(update,0),true)
  control.onclick=()=>{manual=!manual;hover=false;update()}
  new IntersectionObserver(([entry])=>{active=entry.isIntersecting;update()},{threshold:.2}).observe(stage)
  new MutationObserver(update).observe(document.body,{attributes:true,attributeFilter:['class']})
@@ -61,3 +62,4 @@
   setTimeout(()=>copy.textContent='Copy email',2000)
  }
 })()
+
