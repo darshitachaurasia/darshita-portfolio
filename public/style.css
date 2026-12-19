@@ -412,3 +412,81 @@ body:not(.paused) #keys.played button{animation:land .46s var(--delay) cubic-bez
 .display .evidence{display:flex;flex-wrap:wrap;align-items:baseline;gap:5px 14px}
 #related-work{color:#f1efff;font-size:clamp(12px,1.8cqw,15px);text-decoration:underline;text-underline-offset:3px}
 #related-work:hover{color:var(--glow)}
+
+/* The phone shares the laptop's key bindings, project data and tour. */
+.phone-only{display:none}
+@media(max-width:730px){
+ #skills{width:96%;padding-top:76px}
+ #skills .stack-title{position:absolute;overflow:hidden;width:1px;height:1px;clip-path:inset(50%);margin:0}
+ .phone-only{display:block}
+ .console{
+  width:min(100%,410px);transform:none;border:3px solid #737480;border-radius:clamp(35px,10vw,50px);
+  padding:7px;background:#050508;box-shadow:0 0 0 1px #242433,inset 0 1px 2px #fff8,0 15px 50px #0007,0 0 45px #7751ff25
+ }
+ .console:before,.console:after{content:"";position:absolute;top:23%;left:-5px;height:6%;width:3px;background:#7d7d8a;border-radius:2px;box-shadow:0 53px #777886}
+ .console:after{left:auto;right:-5px;top:26%;height:9%;box-shadow:none}
+ .console .lid,.console .display{border:0;box-shadow:none;padding:0;border-radius:0}
+ .console .lid{background:radial-gradient(ellipse at 60% 90%,#251949,transparent 70%),#0d0d1d;border-radius:clamp(26px,8vw,40px) clamp(26px,8vw,40px) 0 0;animation:none}
+ .console :is(.hinge,.badge,.leds,.trackpad),.lid:before,.console .plate:after,#key-id,#discipline{display:none}
+ .console .display{background:none;padding:0 3.5%}
+ .status-strip{display:grid;grid-template-columns:1fr 26% 1fr;align-items:center;height:clamp(32px,9cqw,42px);padding:0 4%;font:bold 13px Arial}
+ .status-strip svg{justify-self:end;width:54px;fill:white;stroke:none}
+ .lens{height:6.5cqw;border-radius:24px;background:#000;position:relative}
+ .lens:after{content:"";position:absolute;width:11px;height:11px;right:9px;top:50%;transform:translateY(-50%);border-radius:50%;background:radial-gradient(circle at 60% 40%,#4563a7,#0e1635 35%,#050511)}
+ .systembar{justify-content:space-between;height:38px;padding:0 2%;font-size:13px}
+ .systembar strong{font-size:25px;letter-spacing:-2px}
+ #tour{min-width:102px;min-height:30px;border-color:#c6a9ff;color:#e3ceff;font-size:12px}
+ .systembar:has(+ .phone-title + .screen[aria-live=off]) #tour:before{content:'Ⅱ ';font-weight:800}
+ .phone-title{font:bold clamp(27px,8.5cqw,36px)/1.2 Arial;letter-spacing:-.05em;padding:2% 2% 4%}
+ .phone-title span{color:#b18fff}
+ .console .screen{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:7px;
+  padding:clamp(10px,4cqw,16px);min-height:clamp(266px,77cqw,300px);margin:0;border-radius:19px;
+  background:linear-gradient(130deg,#17162c,#100d21);border:1px solid color-mix(in srgb,var(--glow) 76%,transparent);box-shadow:inset 0 0 23px #9e74ff16}
+ .readout{gap:10px;padding-bottom:9px;border-bottom:1px solid #c9adff45}
+ #emblem{width:37px}
+ #emblem:before{border-style:solid}
+ #skill-name{font-size:clamp(17px,5.5cqw,22px)}
+ #phone-count{font-size:13px;margin-left:auto;white-space:nowrap;color:#f6f2ff}
+ #work-link{font-size:clamp(19px,6cqw,24px)}
+ .display .evidence{gap:3px 9px}
+ #usage{font-size:14px;line-height:1.33;letter-spacing:-.01em}
+ .preview-art{background:none;border:none;margin-top:auto;border-radius:0;display:flex;align-items:center;justify-content:space-between}
+ .preview-art strong{display:block;font-size:13px;background:none;padding:0;text-align:left;max-width:46%}
+ .preview-art svg{width:50%;height:70px;padding:0}
+ .preview-art:has(.phone-chat)>:is(strong,svg){display:none}
+ .phone-chat{display:flex;flex-direction:column;width:100%;gap:7px;font:clamp(11px,3.55cqw,14px)/1.25 Arial;color:white}
+ .phone-chat div{align-self:flex-start;padding:7px 10px;border-radius:15px 15px 15px 3px;background:#3c3b50}
+ .phone-chat div+div{align-self:flex-end;border-radius:15px 15px 3px 15px;background:color-mix(in srgb,var(--glow) 37%,#28144f)}
+ .tap-hint{background:#131022;text-align:center;color:#c9c5dc;font-size:13px;padding:9px}
+ .console .key-deck,.console .plate,#keys,.modifiers,.plate button{transform:none;perspective:none;transform-style:flat}
+ .console .plate{padding:9px 1.6% 10px;background:#242428;box-shadow:inset 0 1px #ffffff17;border:0;border-radius:7px 7px clamp(26px,8vw,40px) clamp(26px,8vw,40px);--depth:0px}
+ .console .plate:before{display:block;inset:auto 34% 9px;height:4px;border-radius:6px;background:#fff;box-shadow:none;border:0}
+ #keys{gap:6px clamp(2px,.85cqw,4px)}
+ #keys button,.modifiers button{min-height:0;height:clamp(41px,12cqw,49px);border-radius:7px;box-shadow:0 2px 3px #0006;background:none}
+ .console .plate button .cap,.console #keys button:nth-child(-n+10) .cap{inset:0;background:linear-gradient(#434349,#36363d);border:1px solid #ffffff16;box-shadow:inset 0 1px #ffffff12;border-radius:7px;transform:none;gap:3px}
+ .console #keys button[aria-pressed=true] .cap,.console .modifiers #shuffle .cap{background:linear-gradient(150deg,color-mix(in srgb,var(--glow) 70%,white),var(--glow));color:#151125;box-shadow:0 0 10px color-mix(in srgb,var(--glow) 40%,transparent)}
+ .console .plate button:active .cap,.console .plate button.held .cap{transform:scale(.91) translateY(1px);filter:brightness(1.4)}
+ #keys kbd{color:white;font:600 14px/1 Arial}
+ #keys svg{width:clamp(16px,5.2cqw,21px);height:clamp(16px,5.2cqw,21px)}
+ .modifiers{display:grid;grid-template-columns:1fr 3.4fr 1fr;margin:10px 0 22px;width:100%;gap:7px}
+ .modifiers button,.modifiers #shuffle{grid-column:auto;height:39px;font-size:15px}
+ .console .modifiers button:not(#shuffle) .cap{font-size:0;gap:0}
+ .modifiers button#prev-skill .cap:before{content:"←";font:22px Arial}
+ .modifiers button#next-skill .cap:before{content:"→";font:22px Arial}
+ #shuffle .cap:after,#shuffle .cap span{display:none}
+}
+@media(max-width:365px),(max-width:730px) and (max-height:740px){
+ .phone-title{padding:0 2% 2%;font-size:26px}
+ .status-strip{height:28px}
+ .systembar{height:32px}
+ .console .screen{min-height:245px;padding:10px;gap:5px}
+ #usage{font-size:13px}
+ .readout{padding-bottom:5px}
+ #emblem{width:30px}
+ .preview-art svg{height:56px}
+ .tap-hint{padding:6px}
+ #keys{row-gap:4px}
+ #keys button{height:38px}
+ .modifiers{margin:7px 0 16px}
+ .modifiers button{height:35px}
+}

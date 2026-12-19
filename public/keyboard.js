@@ -1,6 +1,13 @@
 (()=>{
 const root=document.querySelector('#skills')
 const $=id=>root.querySelector(id)
+const phone=matchMedia('(max-width:730px)')
+function updateClock(){
+ if(phone.matches)$('#phone-time').textContent=new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})
+}
+updateClock()
+phone.addEventListener('change',updateClock)
+setInterval(updateClock,15000)
 const git='https://github.com/darshitachaurasia/'
 const projects={
  c:['ConnectPro',git+'connectPro'],
@@ -108,8 +115,10 @@ function select(i,animate=true,automatic=false){
  else other.removeAttribute('href')
  $('#usage').textContent=description
  $('#key-id').textContent='KEY  '+letters[i]+'  /  '+String(i+1).padStart(2,'0')+' of 36'
+ $('#phone-count').textContent=String(i+1).padStart(2,'0')+' / '+skills.length
  const [caption,illustration]=art[work]
  $('.preview-art').innerHTML='<strong>'+caption+'</strong><svg viewBox="0 0 240 120">'+illustration+'</svg>'
+ if(work==='c')$('.preview-art').insertAdjacentHTML('beforeend','<div class="phone-only phone-chat"><div>What should I practice?</div><div>Try a sliding window problem next.</div></div>')
  // Replace tiny lettering in the phone artwork with graphic strokes.
  for(const label of $('.preview-art').querySelectorAll('text')){
   const line=document.createElementNS('http://www.w3.org/2000/svg','path')
