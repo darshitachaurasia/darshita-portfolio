@@ -68,6 +68,21 @@ function icon(path){
  else art='<path d="'+path+'"/>'
  return '<svg viewBox="0 0 24 24" aria-hidden="true">'+art+'</svg>'
 }
+// Small project illustrations, drawn locally so the display never loads an external embed.
+const art={
+ c:['Practice assistant','<rect x="44" y="12" width="185" height="33" rx="12" fill="#ffffff1a"/><text x="56" y="33">What should I practice?</text><path d="M14 57h186v51H14Z" fill="currentColor" opacity=".17"/><text x="24" y="78">Try a sliding window</text><text x="24" y="96">problem next.</text>'],
+ t:['Price forecast','<path d="M14 24H226M14 57H226M14 90H226" stroke="#ffffff24"/><path d="M15 80L41 65 72 72 98 39 124 52 150 41" class="trace"/><path d="M150 41L172 23 194 39 225 14" stroke-dasharray="5 5" stroke="currentColor" stroke-width="3" fill="none"/><text x="12" y="112">Today</text><text x="175" y="112">15 days</text>'],
+ e:['Event booking','<path d="M18 20H222V48a12 12 0 0 0 0 24V100H18V72a12 12 0 0 0 0-24Z" fill="currentColor" opacity=".18"/><path d="M164 20v80" stroke="currentColor" stroke-dasharray="4 4"/><text x="38" y="55">ADMIT ONE</text><path d="M38 75H128" class="trace"/><path d="M180 58l10 10 16-20" class="trace"/>'],
+ n:['Road network','<path d="M8 30L98 59 238 16M40 4l27 114M133 2l13 112M189 2l-20 60 63 53M0 90l240-18" stroke="#ffffff35" stroke-width="6" fill="none"/><path class="trace" d="M60 115L46 43 98 59 180 33 190 4"/><circle cx="98" cy="59" r="7" fill="currentColor"/>'],
+ i:['Voice to image','<circle cx="164" cy="39" r="23" fill="currentColor"/><path d="M0 112L68 31 112 83 141 64 171 86 202 51 240 112Z" fill="#54528a"/><path d="M0 112L60 86 110 101 166 72 240 112" fill="#8685c8"/>'],
+ w:['Web tools','<rect x="14" y="12" width="212" height="95" rx="8" fill="#ffffff12"/><path d="M14 34H226" stroke="currentColor"/><text x="25" y="28">● ● ●</text><path class="trace" d="M96 55L78 72 96 87M144 55L162 72 144 87M127 48L113 93"/>'],
+ b:['Link shortener','<text x="16" y="35">https://example.com/…</text><path class="trace" d="M20 52V85H51M42 76L51 85 42 94"/><text x="68" y="90">bit.ly/…</text>'],
+ l:['Account access','<rect x="85" y="47" width="70" height="56" rx="10" fill="currentColor" opacity=".25"/><path class="trace" d="M99 47V34a21 21 0 0 1 42 0v13M110 74l8 8 14-17"/>'],
+ a:['Graph traversal','<path class="trace" d="M35 63L105 21 193 46 121 99 35 63M105 21L121 99"/><g fill="currentColor"><circle cx="35" cy="63" r="10"/><circle cx="105" cy="21" r="10"/><circle cx="193" cy="46" r="10"/><circle cx="121" cy="99" r="10"/></g>'],
+ d:['Research profiles',[24,60,96].map(y=>'<circle cx="32" cy="'+y+'" r="12" fill="currentColor"/><path d="M58 '+y+'h145" class="trace"/>').join('')],
+ s:['Wellness platform','<g fill="currentColor" opacity=".5"><ellipse cx="120" cy="57" rx="23" ry="50"/><ellipse cx="120" cy="57" rx="23" ry="50" transform="rotate(-50 120 90)"/><ellipse cx="120" cy="57" rx="23" ry="50" transform="rotate(50 120 90)"/></g>']
+}
+art.p=art.t
 const board=$('#keys'),panel=$('.screen'),buttons=[]
 let selected=-1
 const moving=()=>!document.body.classList.contains('paused')
@@ -86,6 +101,17 @@ function select(i,animate=true){
  $('#work-link').href=url
  $('#work-link').textContent=title
  $('#usage').textContent=description
+ $('#key-id').textContent='KEY  '+letters[i]+'  /  '+String(i+1).padStart(2,'0')+' of 36'
+ const [caption,illustration]=art[work]
+ $('.preview-art').innerHTML='<strong>'+caption+'</strong><svg viewBox="0 0 240 120">'+illustration+'</svg>'
+ // Replace tiny lettering in the phone artwork with graphic strokes.
+ for(const label of $('.preview-art').querySelectorAll('text')){
+  const line=document.createElementNS('http://www.w3.org/2000/svg','path')
+  const x=Number(label.getAttribute('x')),y=Number(label.getAttribute('y'))
+  line.setAttribute('d','M'+x+' '+(y-5)+'h'+Math.min(225-x,label.textContent.length*7))
+  line.setAttribute('class','mini-line')
+  label.after(line)
+ }
  if(!animate||!moving())return
  for(const el of panel.children){
   el.getAnimations().forEach(a=>a.cancel())
@@ -125,14 +151,12 @@ for(const button of plate.querySelectorAll('button')){
  button.append(cap)
 }
 function resetTilt(){
- plate.style.removeProperty('--rx')
- plate.style.removeProperty('--ry')
+ root.style.removeProperty('--light')
 }
 deck.addEventListener('pointermove',e=>{
- if(!moving()||e.pointerType!=='mouse'||innerWidth<=1000)return
+ if(!moving()||e.pointerType!=='mouse')return
  const rect=deck.getBoundingClientRect()
- plate.style.setProperty('--rx', (17+3*((e.clientY-rect.top)/rect.height-.5))+'deg')
- plate.style.setProperty('--ry', (3*(.5-(e.clientX-rect.left)/rect.width))+'deg')
+ root.style.setProperty('--light',100*(e.clientX-rect.left)/rect.width+'%')
 })
 deck.addEventListener('pointerleave',resetTilt)
 const held=new Map()
@@ -165,10 +189,11 @@ document.addEventListener('keydown',e=>{
 const observer=new IntersectionObserver(entries=>{
  if(entries[0].isIntersecting){
   board.classList.add('played')
+  if(moving())$('.lid').classList.add('opened')
   observer.disconnect()
  }
 },{threshold:.12})
-observer.observe(board)
+observer.observe($('.console'))
 document.querySelector('#motion').addEventListener('click',()=>{
  resetTilt()
  if(!moving())root.getAnimations({subtree:true}).forEach(a=>a.cancel())
