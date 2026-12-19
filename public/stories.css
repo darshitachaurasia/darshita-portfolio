@@ -76,7 +76,7 @@ header{background:linear-gradient(var(--bg) 0%,color-mix(in srgb,var(--bg) 88%,t
 .story p+p{font-size:15px}
 .story div{font-size:14px;color:var(--accent);margin-top:14px;font-weight:600}
 .timer{height:3px;background:var(--tint);transform-origin:left;scale:0 1}
-.running .timer{animation:fillTime 3s linear}
+.running .timer{animation:fillTime 1.5s linear}
 @keyframes fillTime{from{scale:0 1}to{scale:1 1}}
 .ticket{background:#ffe3b9;color:#241839;width:min(75%,120cqh);display:grid;grid-template-columns:1fr auto;gap:4cqh;rotate:-5deg}
 .ticket b{font-size:8cqh}.ticket strong{align-self:center;font-size:4.5cqh}
