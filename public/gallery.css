@@ -2,7 +2,7 @@
 .work-list{gap:10px;grid-template-columns:repeat(2,minmax(0,1fr))}
 .work-list .work-row{display:flex;flex-direction:column;align-items:stretch;justify-content:space-between;isolation:isolate;overflow:hidden;padding:0;gap:0;--swatch:var(--chip);border-radius:12px;border:1px solid color-mix(in srgb,var(--chip) 32%,var(--edge));background:var(--panel)}
 .work-list .work-row:last-child{grid-column:1/-1}
-.work-list .work-row:has([aria-pressed=true]){border:1px solid var(--chip);box-shadow:inset 0 -3px var(--chip),0 5px 21px #0003}
+.work-list .work-row:has([aria-pressed=true]){border:1px solid var(--chip);box-shadow:inset 0 -3px var(--chip),0 5px 21px #00000033}
 body:not(.paused) .work-list .work-row:has([aria-pressed=true]){translate:0 -3px}
 .work-list .work-row button{position:relative;flex-direction:column;align-items:start;justify-content:space-between;gap:10px;min-height:103px;padding:13px 14px 4px;width:100%}
 .work-row button strong{font-size:clamp(16px,1.45vw,23px)}
@@ -20,17 +20,17 @@ body:not(.paused) .work-row button[aria-pressed=true] .artwork svg{animation:non
 body:not(.paused) .work-row button[aria-pressed=true] span:not(.artwork){translate:0 -3px}
 body:not(.paused) .work-row [aria-pressed=true] .flowline{stroke-dasharray:14 120;animation:signalRun 1.15s linear infinite}
 @keyframes signalRun{to{stroke-dashoffset:-134}}
-.work-stage .show-item .visual,.focus-room .visual{background:radial-gradient(ellipse at 50% 130%,var(--chip),transparent 74%),linear-gradient(135deg,color-mix(in srgb,var(--chip) 32%,#0d1017),#111521)}
+.work-stage .show-item .visual,.focus-room .visual{background:radial-gradient(ellipse at 50% 130%,var(--chip),transparent 74%),linear-gradient(135deg,color-mix(in srgb,var(--chip) 32%,#040704),#080e08)}
 .show-item .visual>:first-child{transition:transform .45s,scale .55s cubic-bezier(.2,.8,.2,1)}
 body:not(.paused) .work-stage .visual:hover>:first-child{scale:1.05}
 .show-item .visual .inspect{position:absolute;inset:0;display:block;width:100%;z-index:3}
-.inspect span{position:absolute;right:12px;top:12px;display:grid;place-items:center;width:35px;height:35px;border:1px solid #fff7;border-radius:50%;background:#080e11db;color:white;font:22px Arial;transition:scale .3s,rotate .35s}
-.inspect:hover span,.inspect:focus-visible span{scale:1.12;rotate:45deg;background:#bcfa57;color:#081310}
+.inspect span{position:absolute;right:12px;top:12px;display:grid;place-items:center;width:35px;height:35px;border:1px solid #dcffc577;border-radius:50%;background:#040704db;color:#dcffc5;font:22px Arial;transition:scale .3s,rotate .35s}
+.inspect:hover span,.inspect:focus-visible span{scale:1.12;rotate:45deg;background:#affb76;color:#040704}
 .inspect:focus-visible{outline:3px solid var(--accent);outline-offset:-4px}
-.inspect:before{content:"";position:absolute;left:var(--cx,50%);top:var(--cy,50%);width:42px;height:42px;translate:-50% -50%;border:1px solid #fff9;box-shadow:0 0 0 4px #fff1;opacity:0;border-radius:50%;transition:opacity .2s;pointer-events:none}
+.inspect:before{content:"";position:absolute;left:var(--cx,50%);top:var(--cy,50%);width:42px;height:42px;translate:-50% -50%;border:1px solid #dcffc599;box-shadow:0 0 0 4px #dcffc511;opacity:0;border-radius:50%;transition:opacity .2s;pointer-events:none}
 @media(hover:hover){body:not(.paused) .inspect:hover:before{opacity:.85}}
-.focus-room{color:var(--fg);background:var(--panel);width:min(900px,94vw);max-height:90dvh;padding:0;overscroll-behavior:contain;border:1px solid var(--edge);border-radius:18px;box-shadow:0 40px 100px #0007}
-.focus-room::backdrop{background:#02090ce0;backdrop-filter:blur(10px)}
+.focus-room{color:var(--fg);background:var(--panel);width:min(900px,94vw);max-height:90dvh;padding:0;overscroll-behavior:contain;border:1px solid var(--edge);border-radius:18px;box-shadow:0 40px 100px #00000077}
+.focus-room::backdrop{background:#040704e0;backdrop-filter:blur(10px)}
 body:has(.focus-room[open]){overflow:hidden}
 .focus-room .show-item{display:grid;grid-template-columns:1fr 1.05fr;align-items:center}
 .focus-room .story{min-height:0;padding:26px}

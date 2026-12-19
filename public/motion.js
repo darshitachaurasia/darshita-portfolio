@@ -20,7 +20,7 @@
  addEventListener('resize',layout); layout()
  addEventListener('pointermove',e=>{mx=e.clientX;my=e.clientY},{passive:true})
  addEventListener('pointerdown',e=>{if(Math.hypot(e.clientX-x,e.clientY-y)<55)boost=1},{passive:true})
- const accents=['#c3ff58','#62efcc','#a0caff','#ffca69','#ceacff','#70efbd','#c3ff58','#64dfd1']
+ const accents=sections.map(()=> '#a5ff60')
  const icons=['</>','{ }','git','AI','λ','++','=>','01','[ ]','JS','SQL','C++']
  function circuitry(t,ink,light){
   bg.clearRect(0,0,w,h)
@@ -45,7 +45,7 @@
     let a=(side? w-edge:edge)+sin(t*.8+i)*edge*.22
     let near=clamp(1-Math.hypot(mx-a,my-u)/190)
     bg.save();bg.translate(a,u);bg.rotate(.15*sin(t+i)+near*.32)
-    bg.globalAlpha=.45+near*.5;bg.fillStyle=light?'#ecf3e9':'#0e1513';bg.strokeStyle=ink
+    bg.globalAlpha=.45+near*.5;bg.fillStyle=light?'#ceffae':'#080e08';bg.strokeStyle=ink
     let size=w<800?10:19
     bg.beginPath();bg.roundRect(-size,-size,size*2,size*2,5);bg.fill();bg.stroke()
     bg.fillStyle=ink;bg.font='bold '+(w<800?8:13)+'px monospace';bg.textAlign='center';bg.fillText(icons[(i+6*side)%12],0,4);bg.restore()
@@ -76,14 +76,14 @@
   c.strokeStyle=color;c.lineWidth=width;c.lineCap='round';c.beginPath();c.moveTo(a,b);c.lineTo(d,e);c.stroke()
  }
  function dot(a,b,r,color){c.beginPath();c.arc(a,b,r,0,tau);c.fillStyle=color;c.fill()}
- const black='#091416',white='#f2fff8'
+ const black='#040704',white='#dcffc5'
  function robot(t,mode,fly,ink,scale,perch){
   c.save();c.translate(x,y);c.scale(scale,scale)
   const dance=mode===3||mode===5, beat=sin(t*(dance?9:5)),wave=mode===0||mode===6
   const lean=fly*(velocity<0?-.29:.29)+(dance?.19*beat:.035*sin(t*3))
   c.rotate(lean+tau*(1-boost)*(boost>0?1:0))
   const shell=c.createLinearGradient(-24,-38,27,21)
-  shell.addColorStop(0,'#ffffff');shell.addColorStop(.52,'#e2ede8');shell.addColorStop(.86,'#8fa7a6');shell.addColorStop(1,'#516965')
+  shell.addColorStop(0,'#dcffc5');shell.addColorStop(.52,'#a5ff60');shell.addColorStop(.86,'#69b541');shell.addColorStop(1,'#285d19')
   for(const s of [-1,1]){
    c.save();c.translate(s*9,13);c.rotate(s*(fly*.47+.14)+(perch?.48*sin(t*5+s*1.6):dance?.6*beat:sin(t*4)*.12))
    box(-5,0,10,17,4,black);box(-8,9,16,12,5,shell,black);box(-7,18,14,3,1,ink)
@@ -106,8 +106,8 @@
    c.beginPath();c.moveTo(10,-14);c.lineTo(22,-26);c.lineTo(25,-6);c.closePath();c.fill();c.stroke()
    box(23,-6,8,17,4,ink,black);c.restore()
   }
-  box(-28,-17,56,38,14,shell,black);box(-24,-12,48,28,11,'#07201e','#617672')
-  box(-21,-10,42,23,10,'#081112')
+  box(-28,-17,56,38,14,shell,black);box(-24,-12,48,28,11,'#080e08','#36592b')
+  box(-21,-10,42,23,10,'#040704')
   c.shadowColor=ink;c.shadowBlur=8
   let gaze=mx<0?sin(t*1.5)*2:max(-4,min(4,(mx-x)/80))
   for(const s of [-1,1]){
@@ -150,7 +150,7 @@
    const yy=mix(src.top+src.height/2,by,f)-arc*(25+(i%4)*11)
    const size=fromKeys?mix(12,6,u):step*.82
    c.globalAlpha=fromKeys?.66*sin(PI*u):Math.min(.95,u*3,(1-u)*6)
-   c.fillStyle=fromKeys?'#bdfa57':u>.45?'#ffce72':'#95df61'
+   c.fillStyle=fromKeys?'#affb76':u>.45?'#a6ed74':'#9cdd75'
    c.fillRect(xx-size/2,yy-size/2,size,size)
   }
   c.restore()
@@ -174,7 +174,7 @@
   let mode=scenes[sections[current].id]
   if(sy+h>=document.documentElement.scrollHeight-3)mode=6
   const ink=accents[mode]
-  circuitry(t,light?'#396221':ink,light)
+  circuitry(t,light?'#243c1e':ink,light)
   c.clearRect(0,0,w,h)
   bridges()
   const speed=clamp(abs(velocity)/850)

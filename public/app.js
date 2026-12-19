@@ -3,7 +3,7 @@ let paused=matchMedia('(prefers-reduced-motion: reduce)').matches
 function controls(){body.classList.toggle('paused',paused);motion.textContent=paused?'▷':'Ⅱ';motion.title=paused?'Play animations':'Pause animations';motion.setAttribute('aria-label',motion.title);if(paused)$('#intro')?.remove()}
 controls()
 motion.onclick=()=>{paused=!paused;controls()}
-$('#theme').onclick=()=>$('#theme').setAttribute('aria-pressed',body.classList.toggle('light'))
+$('#theme').onclick=()=>$('#theme').setAttribute('aria-pressed',body.classList.toggle('contrast'))
 const backdrop=$('#shade'), cards=[...links.querySelectorAll('a')]
 function toggle(open){
  links.inert=!open
@@ -92,10 +92,10 @@ new MutationObserver(waveCalendar).observe($('#calendar'),{childList:true})
  const diagram=$('.diagram'), machine=$('.machine')
  const repeat=(n,draw)=>Array.from({length:n},(_,i)=>draw(i)).join('')
  const plate=(depth,index,label)=>{
-  const pins=repeat(23,i=>`<path d="M${8+i*7} ${6+i*3.5}v9" stroke-width="3" stroke="#87958f"/>`)
+  const pins=repeat(23,i=>`<path d="M${8+i*7} ${6+i*3.5}v9" stroke-width="3" stroke="#5a8a44"/>`)
   const tracks=repeat(9,i=>`<path d="M${-76+i*18} 80V${60-i*1.3}l10 -10V32" stroke-width="1.4"/><circle cx="${-76+i*18}" cy="81" r="2"/>`)
   return `<g transform="translate(300 ${depth})"><g class="wafer w${index}">
-  <path d="M-180 0L0 90 180 0V18L0 108 -180 18Z" fill="url(#metal)" stroke="#789082"/>
+  <path d="M-180 0L0 90 180 0V18L0 108 -180 18Z" fill="url(#metal)" stroke="#4e7a3c"/>
   <g transform="translate(0 90) scale(-1 -1) translate(0 -16)">${pins}</g>
   <g transform="translate(0 90) scale(1 -1) translate(0 -16)">${pins}</g>
   <path d="M-180 0L0 -90 180 0 0 90Z" fill="url(#silicon)" stroke="currentColor" stroke-width="2"/>
@@ -103,9 +103,9 @@ new MutationObserver(waveCalendar).observe($('#calendar'),{childList:true})
   <g transform="matrix(1 .5 -1 .5 0 0)">
   <rect x="-84" y="-84" width="168" height="168" fill="url(#lattice)" stroke="currentColor"/>
   ${repeat(4,i=>`<g transform="rotate(${90*i})" opacity=".68">${tracks}</g>`)}
-  <rect x="-48" y="-48" width="96" height="96" rx="5" fill="#121a17" stroke="currentColor"/>
+  <rect x="-48" y="-48" width="96" height="96" rx="5" fill="#080e08" stroke="currentColor"/>
   <rect x="-42" y="-42" width="84" height="84" rx="4" fill="currentColor"/>
-  <path d="M-24 -16L-5 0 -24 16M5 16H24" stroke="#0d1711" stroke-width="7"/>
+  <path d="M-24 -16L-5 0 -24 16M5 16H24" stroke="#080e08" stroke-width="7"/>
   </g></g></g>
   <g class="tag w${index}"><path d="${index===1?'M158 '+(depth+10)+'l-48 -48H22':'M442 '+(depth+10)+'l48 -48H578'}" stroke="currentColor"/>
   <text x="${index===1?22:490}" y="${depth-48}">${label}</text></g>`
@@ -115,9 +115,9 @@ new MutationObserver(waveCalendar).observe($('#calendar'),{childList:true})
   return `<path d="${d}" stroke="currentColor" opacity=".38"/><path class="signal" style="animation-delay:-${i*.43}s" d="${d}" stroke="var(--accent)" stroke-width="2.5"/>`
  })
  diagram.innerHTML=`<svg viewBox="0 0 600 488" focusable="false"><defs>
- <linearGradient id="metal"><stop stop-color="#26332f"/><stop offset=".495" stop-color="#59645e"/><stop offset=".505" stop-color="#141b18"/><stop offset="1" stop-color="#233129"/></linearGradient>
- <linearGradient id="silicon" x2="1" y2=".75"><stop stop-color="#46534a"/><stop offset=".5" stop-color="#202e27"/><stop offset="1" stop-color="#101a16"/></linearGradient>
- <pattern id="lattice" width="8" height="8" patternUnits="userSpaceOnUse"><path d="M0 8V0H8" stroke="#acccbe" opacity=".28"/></pattern>
+ <linearGradient id="metal"><stop stop-color="#111d10"/><stop offset=".495" stop-color="#2b4924"/><stop offset=".505" stop-color="#080e08"/><stop offset="1" stop-color="#111d10"/></linearGradient>
+ <linearGradient id="silicon" x2="1" y2=".75"><stop stop-color="#243c1e"/><stop offset=".5" stop-color="#0c160b"/><stop offset="1" stop-color="#080e08"/></linearGradient>
+ <pattern id="lattice" width="8" height="8" patternUnits="userSpaceOnUse"><path d="M0 8V0H8" stroke="#9cdd75" opacity=".28"/></pattern>
  </defs>
  <g opacity=".66">${wires}<g transform="translate(600 0) scale(-1 1)">${wires}</g>
  <path stroke-dasharray="3 6" d="M120 65V358M480 65V358M300 0V480"/></g>

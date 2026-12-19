@@ -1,8 +1,8 @@
 ;(()=>{
  const rows=[...document.querySelectorAll('.work-row')],stage=document.querySelector('.work-stage')
  const slides=[...stage.querySelectorAll('.show-item')]
- const colors=['#b5fb62','#62e4cb','#ffbd77','#80c4ff','#a0e787','#ff92b8','#b5a6ff']
- const dark=['#446e10','#066a61','#9a5312','#1e629d','#397922','#ab2959','#614caa']
+ const colors=rows.map(()=> '#a5ff60')
+ const dark=['#243c1e','#243c1e','#2b4924','#6b9e51','#2b4924','#6b9e51','#6b9e51']
  const repeat=(n,draw)=>Array.from({length:n},(_,i)=>draw(i)).join('')
  const diagrams=[
  repeat(4,i=>repeat(3,j=>'<path d="M25 '+(10+i*17)+' L70 '+(15+j*20)+' L115 '+(26+14*(j%2))+'"/>'))+repeat(3,i=>'<circle cx="70" cy="'+(15+i*20)+'" r="4" fill="currentColor"/>'),

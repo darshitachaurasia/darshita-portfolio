@@ -24,8 +24,8 @@ const projects={
  d:['Research Atlas',git+'directory']
 }
 const categories=[
- ['AI & retrieval','#c1a0ff'],['Interfaces','#7cdbff'],['Backend & data','#70e4c4'],
- ['Engineering tools','#ffc18b'],['Mapping','#f9a9ce']
+ ['AI & retrieval','#a5ff60'],['Interfaces','#a5ff60'],['Backend & data','#a5ff60'],
+ ['Engineering tools','#a5ff60'],['Mapping','#a5ff60']
 ]
 // Each key has a short name, a category, a public example and a 24-unit line icon.
 const skills=[
@@ -77,12 +77,12 @@ function icon(path){
 }
 // Small project illustrations, drawn locally so the display never loads an external embed.
 const art={
- c:['Practice assistant','<rect x="44" y="12" width="185" height="33" rx="12" fill="#ffffff1a"/><text x="56" y="33">What should I practice?</text><path d="M14 57h186v51H14Z" fill="currentColor" opacity=".17"/><text x="24" y="78">Try a sliding window</text><text x="24" y="96">problem next.</text>'],
- t:['Price forecast','<path d="M14 24H226M14 57H226M14 90H226" stroke="#ffffff24"/><path d="M15 80L41 65 72 72 98 39 124 52 150 41" class="trace"/><path d="M150 41L172 23 194 39 225 14" stroke-dasharray="5 5" stroke="currentColor" stroke-width="3" fill="none"/><text x="12" y="112">Today</text><text x="175" y="112">15 days</text>'],
+ c:['Practice assistant','<rect x="44" y="12" width="185" height="33" rx="12" fill="#dcffc51a"/><text x="56" y="33">What should I practice?</text><path d="M14 57h186v51H14Z" fill="currentColor" opacity=".17"/><text x="24" y="78">Try a sliding window</text><text x="24" y="96">problem next.</text>'],
+ t:['Price forecast','<path d="M14 24H226M14 57H226M14 90H226" stroke="#dcffc524"/><path d="M15 80L41 65 72 72 98 39 124 52 150 41" class="trace"/><path d="M150 41L172 23 194 39 225 14" stroke-dasharray="5 5" stroke="currentColor" stroke-width="3" fill="none"/><text x="12" y="112">Today</text><text x="175" y="112">15 days</text>'],
  e:['Event booking','<path d="M18 20H222V48a12 12 0 0 0 0 24V100H18V72a12 12 0 0 0 0-24Z" fill="currentColor" opacity=".18"/><path d="M164 20v80" stroke="currentColor" stroke-dasharray="4 4"/><text x="38" y="55">ADMIT ONE</text><path d="M38 75H128" class="trace"/><path d="M180 58l10 10 16-20" class="trace"/>'],
- n:['Road network','<path d="M8 30L98 59 238 16M40 4l27 114M133 2l13 112M189 2l-20 60 63 53M0 90l240-18" stroke="#ffffff35" stroke-width="6" fill="none"/><path class="trace" d="M60 115L46 43 98 59 180 33 190 4"/><circle cx="98" cy="59" r="7" fill="currentColor"/>'],
- i:['Voice to image','<circle cx="164" cy="39" r="23" fill="currentColor"/><path d="M0 112L68 31 112 83 141 64 171 86 202 51 240 112Z" fill="#54528a"/><path d="M0 112L60 86 110 101 166 72 240 112" fill="#8685c8"/>'],
- w:['Web tools','<rect x="14" y="12" width="212" height="95" rx="8" fill="#ffffff12"/><path d="M14 34H226" stroke="currentColor"/><text x="25" y="28">● ● ●</text><path class="trace" d="M96 55L78 72 96 87M144 55L162 72 144 87M127 48L113 93"/>'],
+ n:['Road network','<path d="M8 30L98 59 238 16M40 4l27 114M133 2l13 112M189 2l-20 60 63 53M0 90l240-18" stroke="#dcffc535" stroke-width="6" fill="none"/><path class="trace" d="M60 115L46 43 98 59 180 33 190 4"/><circle cx="98" cy="59" r="7" fill="currentColor"/>'],
+ i:['Voice to image','<circle cx="164" cy="39" r="23" fill="currentColor"/><path d="M0 112L68 31 112 83 141 64 171 86 202 51 240 112Z" fill="#243c1e"/><path d="M0 112L60 86 110 101 166 72 240 112" fill="#6b9e51"/>'],
+ w:['Web tools','<rect x="14" y="12" width="212" height="95" rx="8" fill="#dcffc512"/><path d="M14 34H226" stroke="currentColor"/><text x="25" y="28">● ● ●</text><path class="trace" d="M96 55L78 72 96 87M144 55L162 72 144 87M127 48L113 93"/>'],
  b:['Link shortener','<text x="16" y="35">https://example.com/…</text><path class="trace" d="M20 52V85H51M42 76L51 85 42 94"/><text x="68" y="90">bit.ly/…</text>'],
  l:['Account access','<rect x="85" y="47" width="70" height="56" rx="10" fill="currentColor" opacity=".25"/><path class="trace" d="M99 47V34a21 21 0 0 1 42 0v13M110 74l8 8 14-17"/>'],
  a:['Graph traversal','<path class="trace" d="M35 63L105 21 193 46 121 99 35 63M105 21L121 99"/><g fill="currentColor"><circle cx="35" cy="63" r="10"/><circle cx="105" cy="21" r="10"/><circle cx="193" cy="46" r="10"/><circle cx="121" cy="99" r="10"/></g>'],
