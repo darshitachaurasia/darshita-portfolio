@@ -108,3 +108,39 @@ document.querySelectorAll('article h3,.tech').forEach(el=>{
  el.replaceChildren(...[...el.textContent].map((ch,i)=>{
  const letter=document.createElement('span');letter.textContent=ch;letter.style.setProperty('--i',i);return letter}))
 })
+
+// Keep decorative loops dormant outside the viewport.
+const scenes=new IntersectionObserver(entries=>{
+ for(const entry of entries)entry.target.classList.toggle('onstage',entry.isIntersecting)
+})
+document.querySelectorAll('#home,article,.job,.heat,#contact').forEach(el=>scenes.observe(el))
+for(const job of document.querySelectorAll('.job')){
+ const button=job.querySelector('.compare')
+ const original=button.textContent
+ button.onclick=()=>{
+  const before=job.classList.toggle('before')
+  button.setAttribute('aria-pressed',String(before))
+  button.textContent=before?(job.classList.contains('city')?'Snap to roads':'Show components'):original
+ }
+}
+for(const card of document.querySelectorAll('article,.job,.heat')){
+ card.addEventListener('pointermove',e=>{
+  if(paused||e.pointerType!=='mouse')return
+  const rect=card.getBoundingClientRect()
+  const x=e.clientX-rect.left,y=e.clientY-rect.top
+  card.style.setProperty('--spot',x+'px '+y+'px')
+  card.style.setProperty('--turn',(x/rect.width-.5)*7+'deg')
+  card.style.setProperty('--pitch',(.5-y/rect.height)*6+'deg')
+ })
+ card.addEventListener('pointerleave',()=>{
+  for(const key of ['--turn','--pitch','--spot'])card.style.removeProperty(key)
+ })
+}
+function waveCalendar(){
+ for(const cell of document.querySelectorAll('.heatgrid button')){
+  const {gridColumnStart,gridRowStart}=cell.style
+  cell.style.setProperty('--wave', (Number(gridColumnStart)*16+Number(gridRowStart)*25)+'ms')
+ }
+}
+waveCalendar()
+new MutationObserver(waveCalendar).observe($('#calendar'),{childList:true})
