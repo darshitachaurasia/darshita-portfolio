@@ -41,13 +41,9 @@ for(const a of cards){
  }
 }
 $('.logo').onclick=()=>toggle(false)
-const skills=[
-["AI Agents", "I tested whether ConnectPro’s agent chose the right tools in the right order. It passed all eight evaluations on synthetic study plans."], ["LangChain", "I built a multilingual assistant for questions about hedging."], ["MongoDB", "I combined Atlas Vector Search with tag rankings in ConnectPro."], ["Python", "I connected market price predictions to TradeSeekho through FastAPI."], ["RAG", "I combined vector search and tag rankings to find relevant practice resources in ConnectPro."], ["Gemini", "I integrated Gemini into TradeSeekho to answer questions about hedging in multiple languages."], ["Node.js", "I wrote APIs for farmers, buyers and producer groups in TradeSeekho."], ["TypeScript", "I migrated mapping dashboards to TypeScript at Neural City."], ["React", "I built career quizzes and an assessment planner in ConnectPro."], ["FastAPI", "I served seven-day and fifteen-day price forecasts for a selected crop and market."], ["Next.js", "I implemented server-side rendering at Serene Minds."], ["C++", "I use C++ for competitive programming and algorithm practice."]]
-const letters='qwertyasdfgh'
-skills.forEach(([name,desc],i)=>{let b=document.createElement('button');b.innerHTML='<small>'+letters[i].toUpperCase()+'</small>'+name;$('#keys').append(b);b.onclick=()=>{document.querySelectorAll('#keys button').forEach(k=>{k.classList.toggle('active',k===b);k.setAttribute('aria-pressed',k===b)});$('#usage').textContent=desc};if(!i)b.click()})
-onkeydown=e=>{if(e.key==='Escape'&&!links.inert){toggle(false);menu.focus()}let r=$('#keys').getBoundingClientRect();if(links.inert&&r.top<innerHeight&&r.bottom>0&&!e.metaKey&&!e.altKey&&!e.ctrlKey)$('#keys').children[letters.indexOf(e.key.toLowerCase())]?.click()}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!links.inert){toggle(false);menu.focus()}})
 let io=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){e.target.classList.remove('waiting');io.unobserve(e.target)}}))
-document.querySelectorAll('article,.job,section:not(#home)>h2,#keys').forEach(el=>{if(!paused){el.classList.add('appear','waiting');io.observe(el)}})
+document.querySelectorAll('article,.job,section:not(#home)>h2,.stack-title h2').forEach(el=>{if(!paused){el.classList.add('appear','waiting');io.observe(el)}})
 const tau=2*Math.PI,{sin,cos,sqrt,random:r}=Math
 function ctx(canvas,w,h){canvas.width=w;canvas.height=h;return canvas.getContext('2d')}
 const world=ctx($('#world'),1400,1400),map=ctx(document.createElement('canvas'),1400,1400)

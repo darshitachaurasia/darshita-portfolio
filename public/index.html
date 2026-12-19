@@ -16,7 +16,7 @@
 <a class="primary" href="resume.html" target="_blank"><svg viewBox="0 0 24 24"><path d="M5 2h9l5 5v15H5zM14 2v6h5M9 12h6m-6 4h6"/></svg>Résumé</a>
 <a href="#contact">Get in touch</a>
 <a href="https://github.com/darshitachaurasia" aria-label="GitHub"><svg viewBox="0 0 24 24" class="fill"><path d="M12 .9a11.3 11.3 0 0 0-3.6 22c.6.1.8-.2.8-.6v-2.2c-3.2.7-3.9-1.4-3.9-1.4-.5-1.3-1.3-1.7-1.3-1.7-1.1-.7.1-.7.1-.7 1.1.1 1.8 1.2 1.8 1.2 1 1.8 2.7 1.3 3.3 1 .1-.8.4-1.3.8-1.6-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.2 1.2a11 11 0 0 1 5.8 0C17.2 4.7 18.2 5 18.2 5c.6 1.6.2 2.8.1 3.1.7.8 1.2 1.8 1.2 3.1 0 4.4-2.7 5.4-5.3 5.7.4.4.8 1.1.8 2.2v3.2c0 .4.2.7.8.6A11.3 11.3 0 0 0 12 .9"/></svg></a>
-<a href="https://www.linkedin.com/in/darshitachaurasia-094581156/" aria-label="LinkedIn"><svg viewBox="0 0 24 24" class="fill"><path d="M3 2h18q1 0 1 1v18q0 1-1 1H3q-1 0-1-1V3q0-1 1-1M5 9v10h3V9zm1.5-5a1.7 1.7 0 1 0 0 3.4 1.7 1.7 0 0 0 0-3.4M10 9v10h3v-5c0-3 3.5-3 3.5-.2V19h3v-6c0-4.6-4.6-5.1-6.5-2.6V9z" fill-rule="evenodd"/></svg></a>
+<a href="https://www.linkedin.com/in/darshita-chaurasia-094581156/" aria-label="LinkedIn"><svg viewBox="0 0 24 24" class="fill"><path d="M3 2h18q1 0 1 1v18q0 1-1 1H3q-1 0-1-1V3q0-1 1-1M5 9v10h3V9zm1.5-5a1.7 1.7 0 1 0 0 3.4 1.7 1.7 0 0 0 0-3.4M10 9v10h3v-5c0-3 3.5-3 3.5-.2V19h3v-6c0-4.6-4.6-5.1-6.5-2.6V9z" fill-rule="evenodd"/></svg></a>
 <a href="https://leetcode.com/u/darshitachaurasia07/" aria-label="LeetCode"><svg viewBox="0 0 24 24" style="stroke-width:2.7"><path d="M15 2 5 12q-3 3 0 6l3 3q3 3 7-1l1-1M8 9q4-5 9 1M11 15h10"/></svg></a></div></div>
 <a class="scroll" href="#projects" aria-label="Scroll to projects"></a></section>
 <section id="projects"><h2>Selected projects<span>.</span></h2>
@@ -34,11 +34,22 @@
 <div id="calendar"></div>
 <output id="day"></output>
 </div></section>
-<section id="skills"><h2>Tech stack<span>.</span></h2><p>Tap a key or type its letter to see where I’ve used it.</p><div id="keys"></div><p id="usage" aria-live="polite"></p></section>
+<section id="skills" aria-labelledby="stack-title">
+<div class="stack-title"><h2 id="stack-title">Tech stack<span>.</span></h2><p>Press a letter or number to explore my work.</p></div>
+<div class="console">
+<div class="screen" aria-live="polite" aria-atomic="true">
+<div class="readout"><div id="emblem" aria-hidden="true"></div><div><small id="discipline"></small><h3 id="skill-name"></h3></div></div>
+<div class="evidence"><a id="work-link" target="_blank" rel="noopener"></a><p id="usage"></p></div>
+</div>
+<div id="keys" role="group" aria-label="Technology keyboard"></div>
+<div class="modifiers"><button type="button" id="prev-skill" aria-label="Previous skill">Previous</button>
+<button type="button" id="shuffle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h3c5 0 6 14 12 14h3M3 19h3c2 0 3-2 4-4m4-7c1-2 2-3 4-3h3M18 2l3 3-3 3m0 8 3 3-3 3"/></svg>Shuffle<span>Space</span></button>
+<button type="button" id="next-skill" aria-label="Next skill">Next</button></div>
+</div></section>
 <section id="experience"><h2>Experience<span>.</span></h2>
 <div class="job"><div><small>Jul 2025 – Nov 2025</small><h3>Neural City</h3></div><div><b>Software Engineering Intern</b><p>I built and deployed 10+ dashboards using Leaflet and GeoJSON to show road networks and city metrics. I also worked on road snapping and local routing.</p><a href="https://mycityscore.in/">City Score</a></div></div>
 <div class="job"><div><small>Aug 2024 – Jul 2025</small><h3>Serene Minds</h3></div><div><b>Software Engineering Intern</b><p>I led the migration of 40+ reusable components to Material UI and implemented server-side rendering in Next.js for the wellness platform.</p><a href="https://www.sereneminds.life/">Serene Minds</a></div></div></section>
 <section id="contact"><h2>Let’s talk<span>.</span></h2><p>I graduate in 2027 and am looking for software engineering roles where I can build and evaluate AI agents and GenAI tools. I’m also open to full-stack development roles.</p>
 <a class="mail" href="mailto:darshitachaurasia07@gmail.com">darshitachaurasia07@gmail.com</a>
 <footer>© Darshita Chaurasia <a href="#home">Back to top</a></footer></section>
-</main><script src="activity.js"></script><script src="app.js"></script></body></html>
+</main><script src="activity.js"></script><script src="app.js"></script><script src="keyboard.js"></script></body></html>
