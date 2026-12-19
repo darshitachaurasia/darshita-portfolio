@@ -105,3 +105,16 @@ body .work-stage .visual,body .focus-room .visual{background:radial-gradient(ell
 body .machine .wafer{color:#517841}
 body .machine[data-step="0"] .wafer.w0,body .machine[data-step="1"] .wafer.w1,body .machine[data-step="2"] .wafer.w2{color:var(--accent)}
 body .heatgrid [data-level="5"]{box-shadow:0 0 6px #a5ff6026}
+
+@font-face{font-family:"Space Grotesk";src:url("fonts/space-regular.woff") format("woff");font-weight:400;font-display:swap}
+@font-face{font-family:"Space Grotesk";src:url("fonts/space-bold.woff") format("woff");font-weight:700;font-display:swap}
+@font-face{font-family:"DM Mono";src:url("fonts/dm-mono.woff") format("woff");font-weight:400;font-display:swap}
+body{--sans:"Space Grotesk",Arial,sans-serif;--mono:"DM Mono",Consolas,monospace;font-family:var(--sans)}
+body #home .copy h1,body:not(.paused) #home .copy h1{font-family:var(--sans);color:#fff;line-height:.98;letter-spacing:-.045em;-webkit-text-stroke:0;font-size:clamp(62px,7.55vw,145px)}
+#home .copy h2,.phone-title,.phone-chat,.systembar strong,.status-strip,.visual em,.preview-art text,.badge,#keys kbd{font-family:var(--sans)}
+body .award small,body .patches small,body .job small,.systembar,.heathead time,.story small{font-family:var(--mono)}
+main section:not(#home) h2{letter-spacing:-.052em}
+@media(max-width:880px){
+ body #home .copy h1,body:not(.paused) #home .copy h1{font-size:clamp(46px,15.8vw,103px)}
+ #home .copy h2{font-size:clamp(16px,4.65vw,22px)}
+}
