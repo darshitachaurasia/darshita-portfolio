@@ -95,11 +95,15 @@ function select(i,animate=true){
  for(const b of buttons){
   const box=b.getBoundingClientRect()
   const dist=Math.hypot(box.left-origin.left,box.top-origin.top)
-  const layer=b.firstElementChild
+  const layer=b.querySelector('.flash')
   layer.getAnimations().forEach(a=>a.cancel())
   layer.animate([{opacity:0},{opacity:b === btn ? .8 : .36,offset:.2},{opacity:0}],{duration:480,delay:dist*.39})
  }
- btn.animate([{transform:'translateY(0)'},{transform:'translateY(6px)',offset:.35},{transform:'translateY(3px)'}],{duration:260,easing:'ease-out'})
+ if(!btn.classList.contains('held')){
+  const cap=btn.firstElementChild
+  cap.animate([{transform:'translateZ(1px) translateY(2px)'},{transform:'translateZ(var(--depth)) translateY(-6px)',offset:.65},{}],{duration:230,easing:'ease-out'})
+ }
+ $('.leds').animate([{opacity:1},{opacity:.18},{opacity:1}],{duration:320})
 }
 skills.forEach(([name,type],i)=>{
  const btn=document.createElement('button')
@@ -113,6 +117,37 @@ skills.forEach(([name,type],i)=>{
  btn.addEventListener('click',()=>select(i))
  board.append(btn);buttons.push(btn)
 })
+const plate=$('.plate'),deck=$('.key-deck')
+for(const button of plate.querySelectorAll('button')){
+ const cap=document.createElement('span')
+ cap.className='cap'
+ cap.append(...button.childNodes)
+ button.append(cap)
+}
+function resetTilt(){
+ plate.style.removeProperty('--rx')
+ plate.style.removeProperty('--ry')
+}
+deck.addEventListener('pointermove',e=>{
+ if(!moving()||e.pointerType!=='mouse'||innerWidth<=1000)return
+ const rect=deck.getBoundingClientRect()
+ plate.style.setProperty('--rx', (17+3*((e.clientY-rect.top)/rect.height-.5))+'deg')
+ plate.style.setProperty('--ry', (3*(.5-(e.clientX-rect.left)/rect.width))+'deg')
+})
+deck.addEventListener('pointerleave',resetTilt)
+const held=new Map()
+function hold(e,button){
+ held.set(e.code,button)
+ button.classList.add('held')
+}
+window.addEventListener('keyup',e=>{
+ held.get(e.code)?.classList.remove('held')
+ held.delete(e.code)
+})
+window.addEventListener('blur',()=>{
+ held.forEach(button=>button.classList.remove('held'))
+ held.clear()
+})
 function shuffle(){select((selected+1+Math.floor(Math.random()*(skills.length-1)))%skills.length)}
 $('#shuffle').onclick=shuffle
 $('#prev-skill').onclick=()=>select((selected+skills.length-1)%skills.length)
@@ -121,11 +156,11 @@ document.addEventListener('keydown',e=>{
  if(e.defaultPrevented||e.repeat||e.isComposing||e.altKey||e.ctrlKey||e.metaKey||document.body.classList.contains('browsing')||e.target.closest('input,textarea,select,[contenteditable]'))return
  const r=board.getBoundingClientRect()
  if(r.top>innerHeight*.78||r.bottom<innerHeight*.22)return
- if(e.key===' '&&root.contains(e.target)&&!e.target.closest('a,button')){e.preventDefault();shuffle();return}
- if(e.key===' '&&e.target===document.body&&r.top>=0&&r.bottom<=innerHeight){e.preventDefault();shuffle();return}
+ if(e.key===' '&&root.contains(e.target)&&!e.target.closest('a,button')){e.preventDefault();hold(e,$('#shuffle'));shuffle();return}
+ if(e.key===' '&&e.target===document.body&&r.top>=0&&r.bottom<=innerHeight){e.preventDefault();hold(e,$('#shuffle'));shuffle();return}
  if(e.key.length!==1)return
  const i=letters.indexOf(e.key.toUpperCase())
- if(i>=0)select(i)
+ if(i>=0){hold(e,buttons[i]);select(i)}
 })
 const observer=new IntersectionObserver(entries=>{
  if(entries[0].isIntersecting){
@@ -135,6 +170,7 @@ const observer=new IntersectionObserver(entries=>{
 },{threshold:.12})
 observer.observe(board)
 document.querySelector('#motion').addEventListener('click',()=>{
+ resetTilt()
  if(!moving())root.getAnimations({subtree:true}).forEach(a=>a.cancel())
 })
 select(0,false)
