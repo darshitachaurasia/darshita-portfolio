@@ -7,8 +7,8 @@ const projects={
  t:['TradeSeekho','https://hedging-frontened.vercel.app/'],
  p:['TradeSeekho · Forecasting',git+'TS_ml_backend'],
  e:['EventCraft',git+'eventcraft'],
- n:['Neural City','https://mycityscore.in/'],
- s:['Serene Minds','https://www.sereneminds.life/'],
+ n:['Neural City','https://mycityscore.in/','City Rankings','https://ranking.neuralcity.in/'],
+ s:['Serene Minds','https://www.sereneminds.life/','Wellness','https://wellness.sereneminds.life/'],
  i:['Imaginaa · WebSnaps21','https://www.linkedin.com/posts/darshita-chaurasia-094581156_websnaps21-21daysofminicode-activity-7353787389900722176-ponT'],
  w:['WebSnaps21',git+'WebSnaps21'],
  b:['Bityl · WebSnaps21','https://www.linkedin.com/posts/darshita-chaurasia-094581156_websnaps21-21daysofminicode-activity-7354837132303089664-ZOu_'],
@@ -90,7 +90,7 @@ function select(i,animate=true,automatic=false){
  if(animate&&!automatic)takeControl()
  if(i===selected&&!animate)return
  const [name,type,work,description,path]=skills[i]
- const [category,tint]=categories[type], [title,url]=projects[work]
+ const [category,tint]=categories[type], [title,url,related,relatedUrl]=projects[work]
  if(selected>=0)buttons[selected].setAttribute('aria-pressed','false')
  selected=i
  const btn=buttons[i]
@@ -101,6 +101,11 @@ function select(i,animate=true,automatic=false){
  $('#emblem').innerHTML=icon(path)
  $('#work-link').href=url
  $('#work-link').textContent=title
+ const other=$('#related-work')
+ other.hidden=!relatedUrl
+ other.textContent=related ? related+' ↗' : ''
+ if(relatedUrl)other.href=relatedUrl
+ else other.removeAttribute('href')
  $('#usage').textContent=description
  $('#key-id').textContent='KEY  '+letters[i]+'  /  '+String(i+1).padStart(2,'0')+' of 36'
  const [caption,illustration]=art[work]
@@ -184,8 +189,8 @@ tour.addEventListener('click',()=>{
 tour.hidden=!moving()
 plate.addEventListener('pointerdown',takeControl)
 panel.addEventListener('pointerdown',stopTour)
-$('#work-link').addEventListener('focus',stopTour)
-$('#work-link').addEventListener('pointerenter',stopTour)
+$('.evidence').addEventListener('focusin',stopTour)
+$('.evidence').addEventListener('pointerenter',stopTour)
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stopTour()})
 const tourObserver=new IntersectionObserver(([entry])=>{
  if(!entry.isIntersecting){

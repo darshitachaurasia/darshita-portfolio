@@ -401,3 +401,14 @@ body:not(.paused) #keys.played button{animation:land .46s var(--delay) cubic-bez
 @media(min-width:881px) and (max-height:745px){
  .console{zoom:.72}
 }
+/* A single graphite finish across the palm rest and the key bed. */
+.console .plate{background:#505053;border-color:#969698;box-shadow:inset 0 1px 2px #fff5,-1px 2px #777,-2px 4px #505050,-3px 6px #383838,-4px 9px #202020,-4px 11px #121212,-5px 16px 18px #050510aa,0 25px 44px #0009}
+.console .plate:before,.key-deck:before{display:none}
+.console .trackpad{background:transparent;border-color:#333;box-shadow:inset 0 1px 3px #0005,0 1px #ffffff4d}
+.leds i{background:#eee;box-shadow:0 0 5px #fff7}
+.plate .badge span{color:white}
+.job-links{display:flex;flex-wrap:wrap;gap:8px}
+.job-links a:hover{color:var(--accent)}
+.display .evidence{display:flex;flex-wrap:wrap;align-items:baseline;gap:5px 14px}
+#related-work{color:#f1efff;font-size:clamp(12px,1.8cqw,15px);text-decoration:underline;text-underline-offset:3px}
+#related-work:hover{color:var(--glow)}
