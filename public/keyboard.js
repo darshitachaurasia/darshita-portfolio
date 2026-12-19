@@ -22,7 +22,7 @@ const categories=[
 ]
 // Each key has a short name, a category, a public example and a 24-unit line icon.
 const skills=[
- ['AI agents',0,'c','I built an agent that checks practice history before finding exercises. It chose the right tool sequence in all eight tests on synthetic plans.','M12 3v4M5 7h14q2 0 2 2v9q0 2-2 2H5q-2 0-2-2V9q0-2 2-2M8 12v2m8-2v2M1 12v4m22-4v4M11 3h2'],
+ ['AI agents',0,'c','I built an agent that checks practice history before finding exercises.','M12 3v4M5 7h14q2 0 2 2v9q0 2-2 2H5q-2 0-2-2V9q0-2 2-2M8 12v2m8-2v2M1 12v4m22-4v4M11 3h2'],
  ['RAG',0,'c','I combined vector search with tag rankings. A relevant resource appeared in the top three for 12 of 12 synthetic queries, up from seven.','M4 4h11v5M4 4v16h7M7 8h5M7 12h2M19 15a4 4 0 1 1-8 0 4 4 0 1 1 8 0m-1 3 4 4'],
  ['LangChain',0,'t','I connected Gemini to a multilingual assistant that explains hedging and helps farmers navigate TradeSeekho.','M10 13a4 4 0 0 0 6 0l4-4a4.2 4.2 0 0 0-6-6l-2 2M14 11a4 4 0 0 0-6 0l-4 4a4.2 4.2 0 0 0 6 6l2-2'],
  ['Gemini',0,'t','I used Gemini to answer questions about hedging and added a fallback for questions outside the assistant’s scope.','M12 1Q12 12 1 12Q12 12 12 23Q12 12 23 12Q12 12 12 1Z'],
