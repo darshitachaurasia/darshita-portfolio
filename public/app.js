@@ -155,13 +155,13 @@ play.onclick=()=>{
  if(doc.body.classList.contains('paused'))doc.querySelector('#motion').click()
  running=true;play.setAttribute('aria-label','Stop guided tour');play.textContent='Ⅱ Stop'
  const id=++token
- const stops=['#home','#projects','#experience','.job-stack','.wellness','#achievements','#opensource','#skills','#activity','#contact']
+ const stops=['#home','#skills','#activity','#achievements','#experience','.job-stack','.wellness','#projects','#opensource','#contact']
  let index=0,start=performance.now(),a=win.scrollY
  function tick(now){
   if(!running||id!==token)return
   let el=doc.querySelector(stops[index])
   let b=Math.min(doc.documentElement.scrollHeight-win.innerHeight,Math.max(0,el.getBoundingClientRect().top+win.scrollY-62))
-  const duration=Math.max(900,Math.abs(b-a)*(index===4?3.2:1.4)),p=Math.min(1,(now-start)/duration)
+  const duration=Math.max(900,Math.abs(b-a)*(stops[index]==='.wellness'?3.2:1.4)),p=Math.min(1,(now-start)/duration)
   win.scrollTo({top:a+(b-a)*(.5-.5*Math.cos(Math.PI*p)),behavior:'instant'})
   if(now-start>duration+1450){
    if(++index>=stops.length)return stop()

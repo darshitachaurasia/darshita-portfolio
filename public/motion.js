@@ -9,6 +9,7 @@
  const {sin,cos,PI,abs,min,max}=Math, tau=2*PI, clamp=n=>min(1,max(0,n)), mix=(a,b,p)=>a+(b-a)*p
  let w,h,dpr,clock=0,prev=0,sy=scrollY,velocity=0,x,y,mx=-500,my=-500,boost=0,waypoints=[],trail=[],lastScroll=0,still=false
  const sections=[...document.querySelectorAll('main section')]
+ const scenes={home:0,projects:1,experience:2,achievements:3,skills:4,activity:5,contact:6,opensource:7}
  function layout(){
   w=document.documentElement.clientWidth;h=innerHeight;dpr=min(2,devicePixelRatio)
   for(const el of [back,front]){el.width=w*dpr;el.height=h*dpr;el.getContext('2d').setTransform(dpr,0,0,dpr,0,0)}
@@ -19,7 +20,7 @@
  addEventListener('resize',layout); layout()
  addEventListener('pointermove',e=>{mx=e.clientX;my=e.clientY},{passive:true})
  addEventListener('pointerdown',e=>{if(Math.hypot(e.clientX-x,e.clientY-y)<55)boost=1},{passive:true})
- const accents=['#c3ff58','#62efcc','#a0caff','#ffca69','#ceacff','#70efbd','#c3ff58']
+ const accents=['#c3ff58','#62efcc','#a0caff','#ffca69','#ceacff','#70efbd','#c3ff58','#64dfd1']
  const icons=['</>','{ }','git','AI','λ','++','=>','01','[ ]','JS','SQL','C++']
  function circuitry(t,ink,light){
   bg.clearRect(0,0,w,h)
@@ -117,6 +118,43 @@
   line(-2,7,0,8,1.4,ink);line(0,8,2,7,1.4,ink)
   c.restore()
  }
+ // Trace a handful of key positions to real calendar cells, then build a pixel trophy.
+ const trophy=['00111111100','11111111111','10111111101','10111111101','01111111110','00011111000','00001110000','00000100000','00001110000','00011111000']
+ const pixels=trophy.flatMap((row,j)=>Array.from(row,(v,i)=>v==='1'?[i-5,j-5]:null).filter(Boolean))
+ const keys=[...document.querySelectorAll('#keys button')]
+ let cells=[]
+ function readCells(){cells=[...document.querySelectorAll('.heatgrid button')].filter(b=>b.dataset.level!=='0')}
+ readCells()
+ new MutationObserver(readCells).observe(document.querySelector('#calendar'),{childList:true,subtree:true})
+ function bridges(){
+  if(w<880||!keys.length||!cells.length)return
+  const target=waypoints[2]-sy,award=waypoints[3]-sy
+  const fromKeys=target<h*.78&&target>h*.05
+  const fromGrid=award<h*.85&&award>h*.12
+  if(!fromKeys&&!fromGrid)return
+  const progress=fromKeys?clamp((h*.78-target)/(h*.73)):clamp((h*.85-award)/(h*.73))
+  const count=fromKeys?keys.length:pixels.length
+  const origin=document.querySelector('.sih').getBoundingClientRect()
+  c.save()
+  for(let i=0;i<count;i++){
+   const u=clamp(progress*1.16-(i%7)*.022)
+   if(!u||u===1)continue
+   const r=cells[Math.floor(i*cells.length/count)].getBoundingClientRect()
+   const src=fromKeys?keys[i].getBoundingClientRect():r
+   const dest=fromKeys?r:null
+   const f=fromKeys?u:clamp(u*1.55),step=Math.min(9,w*.006)
+   const bx=fromKeys?dest.left+dest.width/2:origin.right-103+pixels[i][0]*step
+   const by=fromKeys?dest.top+dest.height/2:origin.top-55+pixels[i][1]*step
+   const arc=sin(PI*f)
+   const xx=mix(src.left+src.width/2,bx,f)+arc*65*sin(i*1.43)
+   const yy=mix(src.top+src.height/2,by,f)-arc*(25+(i%4)*11)
+   const size=fromKeys?mix(12,6,u):step*.82
+   c.globalAlpha=fromKeys?.66*sin(PI*u):Math.min(.95,u*3,(1-u)*6)
+   c.fillStyle=fromKeys?'#bdfa57':u>.45?'#ffce72':'#95df61'
+   c.fillRect(xx-size/2,yy-size/2,size,size)
+  }
+  c.restore()
+ }
  function animate(now){
   requestAnimationFrame(animate)
   if(now-prev<15)return
@@ -131,12 +169,14 @@
   if(abs(dy)>0)lastScroll=t
   velocity=mix(velocity,dy/max(.01,dt),1-Math.exp(-9*dt))
   const focus=sy+h*.44
-  let mode=0
-  while(mode<waypoints.length-1&&focus>=waypoints[mode+1])mode++
+  let current=0
+  while(current<waypoints.length-1&&focus>=waypoints[current+1])current++
+  let mode=scenes[sections[current].id]
   if(sy+h>=document.documentElement.scrollHeight-3)mode=6
   const ink=accents[mode]
   circuitry(t,light?'#396221':ink,light)
   c.clearRect(0,0,w,h)
+  bridges()
   const speed=clamp(abs(velocity)/850)
   const scale=small?.38:min(1.22,w/1170)
   const rail=max(34,w*.041),left=mode===2||mode===4
@@ -148,7 +188,7 @@
    ax=mix(title.left+title.width*.594,w-rail,a)
    ay=mix(title.top-27*scale+sy,h*.58,a)-sin(a*PI)*92
   }else if(!small){
-   const target=document.querySelector(['.hello','.work-stage','.job.city .job-art','.sih','.lid','.heat','.transmit'][mode]).getBoundingClientRect()
+   const target=document.querySelector(['.hello','.work-stage','.job.city .job-art','.sih','.lid','.heat','.transmit','.patches'][mode]).getBoundingClientRect()
    const inRange=clamp((target.top-125)/65)*clamp((h-target.top)/80)
    ax=mix(ax,mode===4?target.left+target.width*.48:mode===1?target.right-200:mode===2?target.right-50:target.right-60,inRange)
    ay=mix(ay,target.top-(mode===4?10:34)*scale,inRange)
