@@ -21,7 +21,7 @@ const projects={
  b:['Bityl · WebSnaps21','https://www.linkedin.com/posts/darshita-chaurasia-094581156_websnaps21-21daysofminicode-activity-7354837132303089664-ZOu_'],
  l:['TrackedIn',git+'TrackedIn'],
  a:['LeetCode','https://leetcode.com/u/darshitachaurasia07/'],
- d:['Research directory',git+'directory']
+ d:['Research Atlas',git+'directory']
 }
 const categories=[
  ['AI & retrieval','#c1a0ff'],['Interfaces','#7cdbff'],['Backend & data','#70e4c4'],
