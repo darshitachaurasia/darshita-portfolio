@@ -93,9 +93,9 @@ main #opensource:before{content:'[ 06 ]  //  open source'}
 .highlights .past-work:before{content:"";width:5px;height:5px;background:var(--accent)}
 @media(max-width:880px){.highlights .past-work{font-size:10px}}
 
-/* Black surfaces, green type, and a single green accent throughout. */
-body{--bg:#040604;--panel:#0b120a;--fg:#d4ffbd;--muted:#9bc28a;--accent:#a5ff60;--edge:#283e20;--mesh:#96ff5711}
-body.contrast{--bg:#000;--panel:#030703;--fg:#e2ffcf;--muted:#b6f294;--accent:#9bff45;--edge:#609a40;--mesh:transparent}
+/* Neutral typography keeps green for accents and interactive states. */
+body{--bg:#040604;--panel:#0b120a;--fg:#ffffff;--muted:#c5c7cb;--accent:#a5ff60;--edge:#283e20;--mesh:#96ff5711}
+body.contrast{--bg:#000;--panel:#030703;--fg:#ffffff;--muted:#eceef0;--accent:#9bff45;--edge:#609a40;--mesh:transparent}
 body.contrast #theme{color:var(--accent)}
 body .heat{--zero:#20291c;--one:#40672b;--two:#578b37;--three:#70b645;--four:#8bda52;--five:#a5ff60}
 body .award,body .patches a{--tone:var(--accent)}
@@ -118,3 +118,14 @@ main section:not(#home) h2{letter-spacing:-.052em}
  body #home .copy h1,body:not(.paused) #home .copy h1{font-size:clamp(46px,15.8vw,103px)}
  #home .copy h2{font-size:clamp(16px,4.65vw,22px)}
 }
+
+/* Reading surfaces and device screens */
+body .award h3,body .console,body .job-art,body .visual,body .phone-chat,
+#key-id,#tour,#phone-count,.plate .badge span,.console .systembar strong,
+#keys button[aria-pressed=false] :is(.cap,kbd),.deck a:not(:hover,:focus-visible,[aria-current]),
+.compare:not(:hover,:focus-visible),#related-work:not(:hover,:focus-visible){color:var(--fg)}
+#usage,.visual .profiles,.console .preview-art small{color:var(--muted)}
+.preview-art text{fill:var(--fg)}
+.highlights a:not(:hover,:focus-visible),.highlights .past-work,.years a:not(:hover,:focus-visible){color:var(--fg)}
+#contact .mail{color:var(--fg);text-decoration-color:var(--accent)}
+#contact .mail:is(:hover,:focus-visible){color:var(--accent)}
