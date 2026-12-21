@@ -29,25 +29,11 @@ def parse(rows, fmt):
 async def collect(browser, source):
     page = await browser.new_page(locale='en-US', timezone_id='Asia/Kolkata', viewport={'width':1440,'height':950})
     try:
+        if source == 'algorithms':
+            return await public_calendar(page.request)
         url = {'practice':'https://takeuforward.org/profile/darshita_ch',
-               'algorithms':'https://leetcode.com/u/darshitachaurasia07/',
                'contests':'https://www.codechef.com/users/such_yarn_61',
                'development':'https://github.com/darshitachaurasia'}[source]
-        if source == 'algorithms':
-            # Read the public calendar loaded by the profile. No authenticated session.
-            calendar = asyncio.get_running_loop().create_future()
-            async def on_response(response):
-                if calendar.done() or '/graphql' not in response.url or not response.ok:
-                    return
-                try:
-                    payload = await response.json()
-                    user = payload['data']['matchedUser']
-                    value = user['userCalendar']['submissionCalendar']
-                    if value and not calendar.done():
-                        calendar.set_result(value)
-                except Exception:
-                    return
-            page.on('response', on_response)
         response = await page.goto(url,wait_until='domcontentloaded',timeout=45000)
         print(source, 'HTTP',response.status,flush=True)
         if not response.ok:
@@ -74,51 +60,46 @@ async def collect(browser, source):
             values=await page.locator('[aria-label*="submission"]').evaluate_all('els=>els.map(e=>e.getAttribute("aria-label"))')
             rows=[m.groups() for v in values if (m:=re.match(r'(\d\d-\d\d-\d{4}):\s*(\d+)',v))]
             return parse(rows,'%d-%m-%Y')
-        cells = page.locator('rect[data-date]')
+        cells = page.locator('rect.day[data-date]')
         await cells.first.wait_for(state='attached')
-        if source == 'contests':
-            await page.locator('rect.day[data-date]').first.wait_for(state='attached')
-            values = await page.locator('rect.day[data-date]').evaluate_all(
-                "els => els.map(e => [e.dataset.date,e.dataset.count || '0'])")
-            if len(values) < 28:
-                raise ValueError('Incomplete grid')
-            return parse(values, '%Y-%m-%d')
-
-        await page.locator('rect[data-date][fill*="green"]').first.wait_for(
-            state='attached',timeout=18000)
         values = await cells.evaluate_all(
-            'els => els.map(e => [e.dataset.date,e.getAttribute("fill")])')
-        days = {dt.date.fromisoformat(d):fill for d,fill in values}
-        if len(days)<28:
+            "els => els.map(e => [e.dataset.date,e.dataset.count || '0'])")
+        if len(values) < 28:
             raise ValueError('Incomplete grid')
-        try:
-            raw = await asyncio.wait_for(calendar, 4)
-            counts = submission_counts(raw)
-            if counts and all(counts.get(d,0)>0 for d,v in days.items()
-                              if START<=d<=TODAY and 'green' in (v or '')):
-                return {d:counts.get(d,0) for d in days}
-        except (ValueError, TypeError, asyncio.TimeoutError):
-            pass
-        # Only use exact tooltip numbers, never infer counts from a shade.
-        result = {}
-        for day,fill in days.items():
-            if not START<=day<=TODAY:
-                continue
-            if 'tertiary' in (fill or ''):
-                result[day]=0
-                continue
-            cell=page.locator(f'rect[data-date="{day}"]')
-            await cell.hover(timeout=3500)
-            label=page.get_by_text(re.compile(r'^[\d,]+ submissions? on ',re.I)).last
-            value=await label.inner_text(timeout=2500)
-            match=re.search(r'([\d,]+) submissions? on (.+)',value,re.I)
-            if not match or day.strftime('%b') not in match[2] or not re.search(
-                    rf'\b0?{day.day}\b',match[2]):
-                raise ValueError('Unverified day')
-            result[day]=int(match[1].replace(',',''))
-        return result
+        return parse(values, '%Y-%m-%d')
     finally:
         await page.close()
+
+
+async def public_calendar(client):
+    query = """query userProfileCalendar($username: String!, $year: Int!) {
+      matchedUser(username: $username) {
+        userCalendar(year: $year) { submissionCalendar totalActiveDays }
+      }
+    }"""
+    result = {}
+    for year in sorted({START.year, TODAY.year}):
+        response = await client.post('https://leetcode.com/graphql/', data={
+            'query': query, 'operationName': 'userProfileCalendar',
+            'variables': {'username':'darshitachaurasia07','year':year}
+        }, timeout=20000)
+        print('algorithms calendar HTTP', response.status, flush=True)
+        if not response.ok:
+            raise ValueError('Calendar unavailable')
+        body = await response.json()
+        if body.get('errors'):
+            raise ValueError('Invalid calendar response')
+        calendar = body['data']['matchedUser']['userCalendar']
+        counts = submission_counts(calendar['submissionCalendar'])
+        if not counts and (calendar['totalActiveDays'] or year==2026):
+            raise ValueError('Incomplete calendar')
+        if any(d.year!=year or not 0<=v<=100000 for d,v in counts.items()):
+            raise ValueError('Unexpected date or count')
+        for i in range((TODAY-START).days+1):
+            day = START + i*DAY
+            if day.year==year:
+                result[day]=counts.get(day,0)
+    return result
 
 
 def submission_counts(raw):
