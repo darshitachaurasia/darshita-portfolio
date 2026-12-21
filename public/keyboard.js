@@ -10,6 +10,9 @@ phone.addEventListener('change',updateClock)
 setInterval(updateClock,15000)
 const git='https://github.com/darshitachaurasia/'
 const projects={
+ eco:['EcoSphere','https://eco-sphere-v1.vercel.app/'],
+ cine:['CineFind','https://movie-search-app-eight-henna.vercel.app/'],
+ blog:['Appwrite Blog',git+'Appwrite-blog'],
  c:['ConnectPro',git+'connectPro'],
  t:['TradeSeekho','https://hedging-frontened.vercel.app/'],
  p:['TradeSeekho · Forecasting',git+'TS_ml_backend'],
@@ -42,14 +45,14 @@ const skills=[
  ['TanStack',1,'e','I used TanStack Query to manage server data for event listings and bookings.','M5 6a9 9 0 0 1 15 3M20 4v5h-5M19 18a9 9 0 0 1-15-3m0 5v-5h5'],
  ['Tailwind',1,'w','I paired Tailwind CSS with Vite to style the interfaces in my WebSnaps21 mini projects.','M3 11q4-8 10-3 5 4 9-2-4 9-11 4-5-3-8 1ZM2 18q4-8 10-3 5 4 9-2-4 9-11 4-5-3-8 1Z'],
  ['Express',2,'t','I built Express routes for farmers, producer groups and buyers, with JWT authentication and role-based permissions.','M2 12h9a4.5 5 0 1 0-9 0q0 8 9 5M13 7l9 11M22 7l-9 11'],
- ['React',1,'c','I built the assessment planner and career quizzes in React. More than 20 beta users tried the quizzes.','react'],
+ ['React',1,'blog','I built the post editor in React and used React Router to protect signed-in pages.','react'],
  ['TypeScript',1,'n','I migrated city dashboard modules to TypeScript while rebuilding the interface with shadcn/ui.','TS'],
  ['Python',2,'p','I used Python in the forecasting service that returns mandi price predictions for a selected crop and market.','M5 8h10M8 8V4q0-2 4-2t4 2v6q0 2-2 2H9q-2 0-2 2v3H5q-3 0-3-4V11q0-3 3-3M19 16H9m7 0v4q0 2-4 2t-4-2v-4m9-9h2q3 0 3 4v2q0 3-3 3M11 5h.3M13 19h.3'],
  ['shadcn/ui',1,'n','I rebuilt dashboard controls with shadcn/ui so the map and data views shared consistent interaction patterns.','M4 17 17 4M10 21 21 10'],
  ['Vite',3,'w','I used Vite for fast local development while building a series of small React apps.','M2 5l10 17L22 5 14 7M13 2 8 12h4l-1 6 6-11h-4Z'],
  ['Node.js',2,'d','I built a server-rendered researcher directory in Node.js, keeping private drafts separate from published profiles.','M12 2 21 7v10l-9 5-9-5V7ZM8 16V8l8 8V8'],
  ['PostgreSQL',2,'e','I used relational constraints and transactions to keep event inventory consistent during booking and cancellation.','db'],
- ['MongoDB',2,'c','I indexed 27 curated resources in MongoDB Atlas for semantic search and added a tag-based fallback.','M12 2q-14 12 0 18Q25 14 12 2ZM12 9v13'],
+ ['MongoDB',2,'eco','I worked on the carbon calculator and article publishing tools for our MongoDB-backed platform.','M12 2q-14 12 0 18Q25 14 12 2ZM12 9v13'],
  ['SQL',2,'e','I used SQL migrations to define the tables and constraints behind users, events and ticket reservations.','SQL'],
  ['Docker',3,'e','EventCraft supports Docker for local PostgreSQL, with separate development and test databases.','M2 13h16l3-3 1 3-3 1q-2 7-10 7-6 0-7-8ZM5 13V9h12v4M9 13V5h4v8'],
  ['FastAPI',2,'p','I connected a FastAPI endpoint to the platform so a single request can return both 7-day and 15-day forecasts.','M14 2 4 14h7l-1 8 10-13h-7Z'],
@@ -59,7 +62,7 @@ const skills=[
  ['Clerk',2,'l','I used Clerk for authentication and session management in TrackedIn, including OAuth and password sign-in.','M19 6a9 9 0 1 0 0 12M16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0M17 17l4 4'],
  ['Leaflet',4,'n','I used Leaflet to turn city rankings and road-level data into interactive maps across more than ten dashboards.','M4 17Q1 5 21 3q0 20-16 15M2 22 16 9M10 14V9m0 5h6'],
  ['Zod',2,'e','I validated API request data with Zod before passing it to the event and booking services.','M3 4h18v16H3ZM7 12l4 4 7-8'],
- ['Redux',1,'c','I used Redux to share state across ConnectPro’s React screens.','M5 13q-3 6 5 7t9-6M9 13Q4 5 11 3t6 6M12 9q11 0 9 8M8 12h2m6-3h2m0 6h2'],
+ ['Redux',1,'cine','I used Redux to share sign-in state across movie search and personal favorites.','M5 13q-3 6 5 7t9-6M9 13Q4 5 11 3t6 6M12 9q11 0 9 8M8 12h2m6-3h2m0 6h2'],
  ['C++',3,'a','I use C++ for competitive programming, including graph traversal, dynamic programming and sliding windows.','C++'],
  ['Vitest',3,'e','I wrote automated tests for the event booking system, using Vitest and Supertest to exercise API behavior.','M2 13l7 7L22 7M13 2 7 11h5l-1 4 7-10h-5Z'],
  ['Prisma',2,'e','I modeled the relationships between users, events and bookings and ran inventory updates in Prisma transactions.','M14 2 3 17l5 5 13-3ZM8 22 14 2'],
@@ -90,6 +93,13 @@ const art={
  s:['Wellness platform','<g fill="currentColor" opacity=".5"><ellipse cx="120" cy="57" rx="23" ry="50"/><ellipse cx="120" cy="57" rx="23" ry="50" transform="rotate(-50 120 90)"/><ellipse cx="120" cy="57" rx="23" ry="50" transform="rotate(50 120 90)"/></g>']
 }
 art.p=art.t
+art.eco=['Carbon footprint','<path class="trace" d="M28 91V35M54 91V48M80 91V63M106 91V76M15 94H117M149 92Q128 32 217 20Q218 92 149 92L197 41M149 92L137 105"/>']
+art.cine=['Movie favorites','<path class="trace" d="M19 27H216V97H19ZM19 46H216M42 27L26 46M72 27L56 46M102 27L86 46M132 27L116 46M162 27L146 46M192 27L176 46M70 58L93 71L70 85ZM163 85L143 68Q140 51 163 61Q186 51 183 68Z"/>']
+art.blog=['Post editor','<path class="trace" d="M34 14H170V101H34ZM51 34H145M51 52H122M51 69H101M51 84H88M137 82L142 66L196 12L208 24L154 78ZM188 20L200 32"/>']
+// Keep the keyboard layout independent of the order of featured projects.
+const highlights=['FastAPI','AI agents','PostgreSQL','Node.js','MongoDB','Redux','React']
+ .map(name=>skills.findIndex(skill=>skill[0]===name))
+const dwell=index=>index<2?2400:1750
 const board=$('#keys'),panel=$('.screen'),buttons=[]
 let selected=-1
 const moving=()=>!document.body.classList.contains('paused')
@@ -118,8 +128,10 @@ function select(i,animate=true,automatic=false){
   if(relatedUrl)other.href=relatedUrl
   else other.removeAttribute('href')
   $('#usage').textContent=description
-  $('#key-id').textContent='KEY  '+letters[i]+'  /  '+String(i+1).padStart(2,'0')+' of 36'
-  $('#phone-count').textContent=String(i+1).padStart(2,'0')+' / '+skills.length
+  const number=String(1+(automatic?highlights.indexOf(i):i)).padStart(2,'0')
+  const count=automatic?highlights.length:skills.length
+  $('#key-id').textContent='KEY  '+letters[i]+'  /  '+number+' of '+count
+  $('#phone-count').textContent=number+' / '+count
   const [caption,illustration]=art[work]
   $('.preview-art').innerHTML='<strong>'+caption+'</strong><svg viewBox="0 0 240 120">'+illustration+'</svg>'
   if(work==='c')$('.preview-art').insertAdjacentHTML('beforeend','<div class="phone-only phone-chat"><div>What should I practice?</div><div>Try a sliding window problem next.</div></div>')
@@ -199,18 +211,19 @@ function takeControl(){
 }
 function stepTour(){
  if(!moving()||document.hidden||document.body.classList.contains('browsing'))return stopTour()
- if(nextKey===buttons.length){takeControl();return}
- select(nextKey++,true,true)
- timer=setTimeout(stepTour,1450)
+ if(nextKey===highlights.length){takeControl();return}
+ const index=nextKey++
+ select(highlights[index],true,true)
+ timer=setTimeout(stepTour,dwell(index))
 }
 function startTour(delay){
  entered=true
  panel.setAttribute('aria-live','off')
  timer=setTimeout(stepTour,delay)
 }
-portfolioTour.register('.console',buttons.length,1050,i=>{
+portfolioTour.register('.console',highlights.length,dwell,i=>{
  panel.setAttribute('aria-live','off')
- select(i,true,true)
+ select(highlights[i],true,true)
 })
 document.addEventListener('tourstart',stopTour)
 document.addEventListener('tourend',()=>{if(visible)takeControl();else stopTour()})
@@ -282,5 +295,5 @@ document.querySelector('#motion').addEventListener('click',()=>{
  if(visible&&moving()&&!portfolioTour.running)startTour(380)
  if(!moving())root.getAnimations({subtree:true}).forEach(a=>a.cancel())
 })
-select(0,false)
+select(highlights[0],false)
 })()

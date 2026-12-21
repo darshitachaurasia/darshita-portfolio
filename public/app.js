@@ -27,8 +27,9 @@ const portfolioTour=(()=>{
    function show(){
     if(!running)return
     if(i===demo.count)return advance()
+    const ms=typeof demo.ms==='function'?demo.ms(i):demo.ms
     demo.show(i++)
-    delay=setTimeout(show,demo.ms)
+    delay=setTimeout(show,ms)
    }
    show()
   }else delay=setTimeout(advance,dwell)
