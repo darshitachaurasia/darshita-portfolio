@@ -419,10 +419,18 @@ function draw(){
 draw();phone.onchange=tablet.onchange=draw
 }
 
-// Keep the two calendars independent. Rebuild from base values on every refresh.
+// Use recent counts only until each date has a combined result.
+let recent={}
 let main=fallback, additional={"2026-06-27":1,"2026-06-29":1,"2026-07-01":1,"2026-07-02":1,"2026-07-05":1,"2026-07-07":1,"2026-07-09":1,"2026-07-10":1,"2026-07-16":1,"2026-07-20":1,"2026-07-24":1,"2026-07-26":1,"2026-08-03":1,"2026-08-04":1,"2026-08-07":1,"2026-08-08":1,"2026-08-18":1,"2026-08-19":1,"2026-08-22":1,"2026-09-01":1,"2026-09-03":2,"2026-09-10":1,"2026-09-30":1,"2026-10-02":2,"2026-10-05":4,"2026-10-07":1,"2026-11-11":4,"2026-11-12":1,"2026-11-17":2,"2026-11-18":2,"2026-11-22":2}
 function paint(){
  const data={...main}
+ let last=Object.keys(main).sort().at(-1)
+ for(const key of Object.keys(recent).sort()){
+  if(key<=last)continue
+  if(Date.parse(key)-Date.parse(last)!==86400000)break
+  data[key]=recent[key]
+  last=key
+ }
  for(const [key,n] of Object.entries(additional)){
   if(Object.hasOwn(data,key))data[key]+=n
  }
@@ -444,8 +452,9 @@ async function loadCalendar(path,full){
  return data
 }
 async function refresh(){
- const [a,b]=await Promise.allSettled([loadCalendar('./activity.json',true),loadCalendar('./additional.json',false)])
+ const [a,b,c]=await Promise.allSettled([loadCalendar('./activity.json',true),loadCalendar('./additional.json',false),loadCalendar('./recent.json',false)])
  if(a.status==='fulfilled')main=a.value
+ if(c.status==='fulfilled')recent=c.value
  if(b.status==='fulfilled')additional=b.value
  paint()
 }
