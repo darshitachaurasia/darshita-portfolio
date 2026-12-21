@@ -132,17 +132,18 @@ function select(i,animate=true,automatic=false){
   el.getAnimations().forEach(a=>a.cancel())
   el.animate([{opacity:.35,transform:'translateY(6px)'},{opacity:1,transform:'translateY(0)'}],{duration:290,easing:'ease-out'})
  }
+ if(automatic)document.dispatchEvent(new CustomEvent('demo-press',{detail:{target:btn,kind:'key'}}))
  const origin=btn.getBoundingClientRect()
  for(const b of buttons){
   const box=b.getBoundingClientRect()
   const dist=Math.hypot(box.left-origin.left,box.top-origin.top)
   const layer=b.querySelector('.flash')
   layer.getAnimations().forEach(a=>a.cancel())
-  layer.animate([{opacity:0},{opacity:b === btn ? .8 : .36,offset:.2},{opacity:0}],{duration:480,delay:dist*.39})
+  layer.animate([{opacity:0},{opacity:b === btn ? .8 : .36,offset:.2},{opacity:0}],{duration:480,delay:dist*.39+(automatic?145:0)})
  }
  if(!btn.classList.contains('held')){
   const cap=btn.firstElementChild
-  cap.animate([{transform:'translateZ(1px) translateY(2px)'},{transform:'translateZ(var(--depth)) translateY(-6px)',offset:.65},{}],{duration:230,easing:'ease-out'})
+  cap.animate([{transform:'translateZ(1px) translateY(2px)'},{transform:'translateZ(var(--depth)) translateY(-6px)',offset:.65},{}],{duration:230,delay:automatic?230:0,easing:'ease-out'})
  }
  $('.leds').animate([{opacity:1},{opacity:.18},{opacity:1}],{duration:320})
 }

@@ -21,7 +21,7 @@ const portfolioTour=(()=>{
  }
  function arrive(selector){
   const demo=demos.get(selector)
-  let dwell=selector==='#home'?3000:1500
+  let dwell=selector==='#home'?1650:1500
   if(demo){
    let i=0
    function show(){
@@ -222,16 +222,17 @@ new MutationObserver(waveCalendar).observe($('#calendar'),{childList:true})
  function select(i){
   step=i
   machine.dataset.step=i
+  if(portfolioTour.running)document.dispatchEvent(new CustomEvent('demo-press',{detail:{target:buttons[i],kind:'intro'}}))
   buttons.forEach((button,j)=>button.setAttribute('aria-pressed',i===j))
   $('#flow-text').textContent=descriptions[i]
  }
  select(0)
- portfolioTour.register('#home',buttons.length,1600,select)
+ portfolioTour.register('#home',buttons.length,550,select)
  machine.addEventListener('click',()=>{machine.dataset.manual='yes'})
  buttons.forEach((b,i)=>b.onclick=()=>{select(i);machine.dataset.manual='yes'})
  setInterval(()=>{
   if(!portfolioTour.running&&!paused&&!document.hidden&&$('#home').classList.contains('onstage')&&links.inert&&!machine.dataset.manual&&!machine.matches(':focus-within'))select((step+1)%3)
- },2000)
+ },1200)
  diagram.onpointermove=e=>{
   if(paused||e.pointerType!=='mouse')return
   const r=diagram.getBoundingClientRect()

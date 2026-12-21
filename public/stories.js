@@ -10,14 +10,19 @@
   if(portfolioTour.running||document.querySelector('.focus-room[open]')||stage.querySelector(':focus-visible')||paused()||manual||hover||!active||document.hidden||document.body.classList.contains('browsing'))return
   void stage.offsetWidth
   stage.classList.add('running')
-  timer=setTimeout(()=>display((current+1)%rows.length),1500)
+  timer=setTimeout(()=>display((current+1)%rows.length,true),1500)
  }
- function display(i){
+ function display(i,automatic=false){
   current=i
   rows.forEach((row,j)=>{
    row.querySelector('button').setAttribute('aria-pressed',String(i===j))
    panels[j].hidden=i!==j
   })
+  if(automatic){
+   const target=rows[i].querySelector('button')
+   document.dispatchEvent(new CustomEvent('demo-press',{detail:{target,kind:'card',stage}}))
+   target.animate([{translate:'0 0'},{translate:'0 4px',offset:.2},{translate:'0 -2px',offset:.62},{translate:'0 0'}],{delay:245,duration:290})
+  }
   stage.style.setProperty('--tint',rows[i].style.getPropertyValue('--tint'))
   update()
  }
@@ -36,7 +41,7 @@
  
  stage.addEventListener('pointerleave',()=>{hover=false;update()})
  stage.addEventListener('focusin',update);stage.addEventListener('focusout',()=>queueMicrotask(update));document.addEventListener('close',()=>setTimeout(update,0),true)
- portfolioTour.register('.work-stage',rows.length,1500,display)
+ portfolioTour.register('.work-stage',rows.length,1500,i=>display(i,true))
  document.addEventListener('tourstart',()=>{manual=false;hover=false;update()})
  document.addEventListener('tourend',()=>{if(active)manual=true;update()})
  work.addEventListener('click',()=>{manual=true;update()},{capture:true})

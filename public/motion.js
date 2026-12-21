@@ -77,8 +77,8 @@
  }
  function dot(a,b,r,color){c.beginPath();c.arc(a,b,r,0,tau);c.fillStyle=color;c.fill()}
  const black='#040704',white='#dcffc5'
- function robot(t,mode,fly,ink,scale,perch){
-  c.save();c.translate(x,y);c.scale(scale,scale)
+ function robot(t,mode,fly,ink,scale,perch,squash=0){
+  c.save();c.translate(x,y);c.scale(scale*(1+.18*squash),scale*(1-.18*squash))
   const dance=mode===3||mode===5, beat=sin(t*(dance?9:5)),wave=mode===0||mode===6
   const lean=fly*(velocity<0?-.29:.29)+(dance?.19*beat:.035*sin(t*3))
   c.rotate(lean+tau*(1-boost)*(boost>0?1:0))
@@ -155,12 +155,75 @@
   }
   c.restore()
  }
+ // Land on the actual button, including when the keyboard is tilted or scaled.
+ let hop=null,companion=null
+ document.addEventListener('demo-press',({detail})=>{
+  if(document.hidden||document.body.classList.contains('paused'))return
+  const {target,kind,stage}=detail
+  hop={target,kind,stage,start:performance.now(),fromX:x,fromY:y,
+   buddy:companion,duration:kind==='card'?300:230}
+ })
+ function release(){hop=null;companion=null}
+ document.addEventListener('tourend',release)
+ for(const event of ['pointerdown','wheel','keydown','pagehide'])window.addEventListener(event,release,{passive:true})
+ function impact(px,py,r,p,ink){
+  if(p<0||p>=1)return
+  c.save()
+  c.translate(px,py)
+  c.globalAlpha=(1-p)*.95
+  c.strokeStyle=ink;c.lineWidth=2.2*(1-p)+.5
+  c.beginPath();c.ellipse(0,0,r*(.38+p),r*(.12+.36*p),0,0,tau);c.stroke()
+  for(let i=0;i<7;i++){
+   const angle=PI*(1.02+i*.16),distance=r*(.4+p*1.2)
+   const dx=cos(angle)*distance,dy=sin(angle)*distance+8*p*p
+   line(dx,dy,dx+cos(angle)*5,dy+sin(angle)*5,2,i%2?white:ink)
+  }
+  c.restore()
+ }
+ function playHop(now,t,ink){
+  if(!hop)return false
+  const {kind,target,stage,fromX,fromY,duration,buddy}=hop
+  const age=now-hop.start
+  if(age>(kind==='intro'?570:1520)||document.querySelector('.focus-room[open]')){
+   release();return false
+  }
+  const key=kind==='key',card=kind==='card',mobile=w<730
+  const rect=target.getBoundingClientRect(),panel=stage?.getBoundingClientRect()
+  const inView=r=>r&&r.width>0&&r.top>68&&r.top<h-8&&r.right>0&&r.left<w
+  const r=inView(rect)?rect:panel
+  if(!inView(r))return false
+  const size=key?min(.68,r.width/100):card?(mobile?.46:.73):(mobile?.34:.49)
+  const tx=card?r.left+min(32,r.width*.2):r.left+r.width/2
+  const ty=r.top+(key?min(8,r.height*.13):5)
+  const u=clamp(age/duration),v=u*u*(3-2*u)
+  const arc=4*u*(1-u),squash=sin(PI*clamp((age-duration)/105))
+  const height=min(mobile?50:90,28+abs((fromX??tx)-tx)*.16)
+  x=mix(fromX??tx,tx,v)
+  y=max(52+size*45,mix(fromY??ty-80,ty-33*size,v)-height*arc+size*6*squash)
+  impact(tx,ty,key?min(30,r.width*.51):30,(age-duration)/310,ink)
+  robot(t,card?1:key?4:0,arc*.78,ink,size,false,squash)
+  // The little robot follows a beat later and points to the corresponding preview.
+  const dest=card&&inView(panel)?panel:r
+  const bx=min(w-16,dest.right-min(22,dest.width*.15))
+  const by=dest.top+min(14,dest.height*.25)
+  const b=clamp((age-65)/duration),turn=b*b*(3-2*b)
+  const ox=x,oy=y
+  x=mix(buddy?.x??ox,bx,turn)
+  y=mix(buddy?.y??oy-12,by-15*size,turn)-4*b*(1-b)*height*.65
+  companion={x,y}
+  impact(bx,by,15,(age-duration-65)/200,ink)
+  robot(t+.4,4,4*b*(1-b),ink,size*.49,false)
+  x=ox;y=oy
+  trail.length=0
+  return true
+ }
  function animate(now){
   requestAnimationFrame(animate)
   if(now-prev<15)return
   const dt=min(.05,(now-prev)/1000);prev=now
   const stopped=document.body.classList.contains('paused'),light=document.body.classList.contains('light')
   if(stopped||document.body.classList.contains('browsing')){
+   release()
    if(!still){bg.clearRect(0,0,w,h);c.clearRect(0,0,w,h);still=true}
    return
   }
@@ -177,6 +240,7 @@
   circuitry(t,light?'#243c1e':ink,light)
   c.clearRect(0,0,w,h)
   bridges()
+  if(playHop(now,t,ink))return
   const speed=clamp(abs(velocity)/850)
   const scale=small?.38:min(1.22,w/1170)
   const rail=max(34,w*.041),left=mode===2||mode===4
