@@ -53,20 +53,28 @@
   }
  },{threshold:.025,rootMargin:'0px 0px -3%'})
  entries.forEach(el=>observer.observe(el))
+ let direction=1
  let shown=get('.show-item:not([hidden])'),flip
  new MutationObserver(()=>{
   const next=get('.show-item:not([hidden])')
   if(!next||next===shown)return
-  const dir=next.id>shown.id?1:-1
+  direction*=-1
+  const dir=direction
   shown=next
   flip?.cancel()
-  if(off()||stage.matches(':hover'))return
+  if(off())return
+  const angle=innerWidth<730?3:5
   flip=move(stage,[
-   {translate:dir*18+'px 11px',rotate:dir*3+'deg',scale:'.958'},
-   {translate:'0 -7px',rotate:-dir*.9+'deg',scale:'1.009',offset:.56},
-   {translate:'0 2px',rotate:dir*.2+'deg',scale:'.998',offset:.79},
+   {translate:'0 0',rotate:'0deg',scale:'1'},
+   {translate:dir*10+'px -5px',rotate:dir*angle+'deg',scale:'.948',offset:.27},
+   {translate:dir*5+'px -3px',rotate:dir*angle*.64+'deg',scale:'.98',offset:.55},
+   {translate:'0 1px',rotate:-dir*.65+'deg',scale:'1',offset:.84},
    {translate:'0 0',rotate:'0deg',scale:'1'}
-  ],530)
+  ],780)
+  move(next.querySelector('.story'),[
+   {opacity:.15,translate:dir*32+'px 0'},
+   {opacity:1,translate:'0 0'}
+  ],360,80)
  }).observe(stage,{subtree:true,attributes:true,attributeFilter:['hidden']})
  // Integrate the spring at a bounded timestep, even on slower displays.
  const resets=[]

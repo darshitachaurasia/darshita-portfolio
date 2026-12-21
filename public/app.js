@@ -224,7 +224,9 @@ new MutationObserver(waveCalendar).observe($('#calendar'),{childList:true})
   machine.dataset.step=i
   if(portfolioTour.running)document.dispatchEvent(new CustomEvent('demo-press',{detail:{target:buttons[i],kind:'intro'}}))
   buttons.forEach((button,j)=>button.setAttribute('aria-pressed',i===j))
-  $('#flow-text').textContent=descriptions[i]
+  const caption=$('#flow-text')
+  caption.textContent=descriptions[i]
+  if(!paused)caption.animate([{opacity:.2,translate:'12px 0',color:'#a5ff60'},{opacity:1,translate:'0 0'}],{duration:210,easing:'ease-out'})
  }
  select(0)
  portfolioTour.register('#home',buttons.length,550,select)

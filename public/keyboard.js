@@ -93,6 +93,7 @@ art.p=art.t
 const board=$('#keys'),panel=$('.screen'),buttons=[]
 let selected=-1
 const moving=()=>!document.body.classList.contains('paused')
+let screenTimer,lidMotion
 function select(i,animate=true,automatic=false){
  if(animate&&!automatic)takeControl()
  if(i===selected&&!animate)return
@@ -103,35 +104,52 @@ function select(i,animate=true,automatic=false){
  const btn=buttons[i]
  btn.setAttribute('aria-pressed','true')
  root.style.setProperty('--glow',tint)
- $('#discipline').textContent=category
- $('#skill-name').textContent=name
- $('#emblem').innerHTML=icon(path)
- $('#work-link').href=url
- $('#work-link').textContent=title
- const other=$('#related-work')
- other.hidden=!relatedUrl
- other.textContent=related ? related+' ↗' : ''
- if(relatedUrl)other.href=relatedUrl
- else other.removeAttribute('href')
- $('#usage').textContent=description
- $('#key-id').textContent='KEY  '+letters[i]+'  /  '+String(i+1).padStart(2,'0')+' of 36'
- $('#phone-count').textContent=String(i+1).padStart(2,'0')+' / '+skills.length
- const [caption,illustration]=art[work]
- $('.preview-art').innerHTML='<strong>'+caption+'</strong><svg viewBox="0 0 240 120">'+illustration+'</svg>'
- if(work==='c')$('.preview-art').insertAdjacentHTML('beforeend','<div class="phone-only phone-chat"><div>What should I practice?</div><div>Try a sliding window problem next.</div></div>')
- // Replace tiny lettering in the phone artwork with graphic strokes.
- for(const label of $('.preview-art').querySelectorAll('text')){
-  const line=document.createElementNS('http://www.w3.org/2000/svg','path')
-  const x=Number(label.getAttribute('x')),y=Number(label.getAttribute('y'))
-  line.setAttribute('d','M'+x+' '+(y-5)+'h'+Math.min(225-x,label.textContent.length*7))
-  line.setAttribute('class','mini-line')
-  label.after(line)
+ clearTimeout(screenTimer)
+ lidMotion?.cancel()
+ function renderScreen(){
+  $('#discipline').textContent=category
+  $('#skill-name').textContent=name
+  $('#emblem').innerHTML=icon(path)
+  $('#work-link').href=url
+  $('#work-link').textContent=title
+  const other=$('#related-work')
+  other.hidden=!relatedUrl
+  other.textContent=related ? related+' ↗' : ''
+  if(relatedUrl)other.href=relatedUrl
+  else other.removeAttribute('href')
+  $('#usage').textContent=description
+  $('#key-id').textContent='KEY  '+letters[i]+'  /  '+String(i+1).padStart(2,'0')+' of 36'
+  $('#phone-count').textContent=String(i+1).padStart(2,'0')+' / '+skills.length
+  const [caption,illustration]=art[work]
+  $('.preview-art').innerHTML='<strong>'+caption+'</strong><svg viewBox="0 0 240 120">'+illustration+'</svg>'
+  if(work==='c')$('.preview-art').insertAdjacentHTML('beforeend','<div class="phone-only phone-chat"><div>What should I practice?</div><div>Try a sliding window problem next.</div></div>')
+  // Replace tiny lettering in the phone artwork with graphic strokes.
+  for(const label of $('.preview-art').querySelectorAll('text')){
+   const line=document.createElementNS('http://www.w3.org/2000/svg','path')
+   const x=Number(label.getAttribute('x')),y=Number(label.getAttribute('y'))
+   line.setAttribute('d','M'+x+' '+(y-5)+'h'+Math.min(225-x,label.textContent.length*7))
+   line.setAttribute('class','mini-line')
+   label.after(line)
+  }
+  if(!animate||!moving())return
+  for(const el of [$('#skill-name'),$('#work-link'),$('#usage'),$('.preview-art')]){
+   el.getAnimations().forEach(a=>a.cancel())
+   el.animate([{opacity:.15,translate:'0 12px'},{opacity:1,translate:'0 0'}],{duration:235,easing:'ease-out'})
+  }
+  $('#skill-name').animate([{textShadow:'0 0 16px #a5ff60',color:'#a5ff60'},{textShadow:'0 0 0 transparent',color:'#fff'}],{duration:440})
  }
- if(!animate||!moving())return
- for(const el of panel.children){
-  el.getAnimations().forEach(a=>a.cancel())
-  el.animate([{opacity:.35,transform:'translateY(6px)'},{opacity:1,transform:'translateY(0)'}],{duration:290,easing:'ease-out'})
+ if(!animate||!moving()){renderScreen();return}
+ const hit=automatic?230:90
+ if(!phone.matches){
+  const tilt=angle=>'perspective(1250px) rotateX('+angle+'deg)'
+  lidMotion=$('.lid').animate([
+   {transform:tilt(0),filter:'brightness(1)'},
+   {transform:tilt(-14)+' scaleY(.90)',filter:'brightness(.68)',offset:.4},
+   {transform:tilt(2),filter:'brightness(1.1)',offset:.82},
+   {transform:tilt(0),filter:'brightness(1)'}
+  ],{duration:hit*2.5,easing:'linear'})
  }
+ screenTimer=setTimeout(renderScreen,hit)
  if(automatic)document.dispatchEvent(new CustomEvent('demo-press',{detail:{target:btn,kind:'key'}}))
  const origin=btn.getBoundingClientRect()
  for(const b of buttons){
@@ -190,7 +208,7 @@ function startTour(delay){
  panel.setAttribute('aria-live','off')
  timer=setTimeout(stepTour,delay)
 }
-portfolioTour.register('.console',buttons.length,500,i=>{
+portfolioTour.register('.console',buttons.length,1050,i=>{
  panel.setAttribute('aria-live','off')
  select(i,true,true)
 })
