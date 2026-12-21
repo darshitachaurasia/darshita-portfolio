@@ -193,8 +193,8 @@
   const r=inView(rect)?rect:panel
   if(!inView(r))return false
   const size=key?min(.68,r.width/100):card?(mobile?.46:.73):(mobile?.34:.49)
-  const tx=card?r.left+min(32,r.width*.2):r.left+r.width/2
-  const ty=r.top+(key?min(8,r.height*.13):5)
+  const tx=card?r.right-min(42,r.width*.18):r.left+r.width/2
+  const ty=r.top+(key?min(8,r.height*.13):card?min(34,r.height*.4):5)
   const u=clamp(age/duration),v=u*u*(3-2*u)
   const arc=4*u*(1-u),squash=sin(PI*clamp((age-duration)/105))
   const height=min(mobile?50:90,28+abs((fromX??tx)-tx)*.16)
@@ -204,7 +204,7 @@
   robot(t,card?1:key?4:0,arc*.78,ink,size,false,squash)
   // The little robot follows a beat later and points to the corresponding preview.
   const dest=card&&inView(panel)?panel:r
-  const bx=min(w-16,dest.right-min(22,dest.width*.15))
+  const bx=min(w-16,dest.right-min(card?82:22,dest.width*.22))
   const by=dest.top+min(14,dest.height*.25)
   const b=clamp((age-65)/duration),turn=b*b*(3-2*b)
   const ox=x,oy=y
