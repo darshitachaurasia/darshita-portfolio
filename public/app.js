@@ -4,6 +4,98 @@ function controls(){body.classList.toggle('paused',paused);motion.textContent=pa
 controls()
 motion.onclick=()=>{paused=!paused;controls()}
 $('#theme').onclick=()=>$('#theme').setAttribute('aria-pressed',body.classList.toggle('contrast'))
+
+// The page and section demos share one clock while the guided tour runs.
+const portfolioTour=(()=>{
+ const watch=$('#watch'), reduced=matchMedia('(prefers-reduced-motion: reduce)')
+ const demos=new Map()
+ let running=false,waiting=true,delay,frame,index
+ const stops=['#home','#skills','.console','#activity','#achievements','#experience','.job-stack','.wellness','#projects','.work-stage','#opensource','#contact','footer']
+ function stop(){
+  if(!waiting&&!running)return
+  clearTimeout(delay)
+  cancelAnimationFrame(frame)
+  running=waiting=false
+  watch.hidden=false
+  document.dispatchEvent(new Event('tourend'))
+ }
+ function arrive(selector){
+  const demo=demos.get(selector)
+  let dwell=selector==='#home'?3000:1500
+  if(demo){
+   let i=0
+   function show(){
+    if(!running)return
+    if(i===demo.count)return advance()
+    demo.show(i++)
+    delay=setTimeout(show,demo.ms)
+   }
+   show()
+  }else delay=setTimeout(advance,dwell)
+ }
+ function advance(){
+  if(!running)return
+  if(paused||document.hidden)return stop()
+  const from=scrollY
+  while(index<stops.length){
+   const selector=stops[index++],section=$(selector)
+   if(!section)continue
+   const rect=section.getBoundingClientRect(),header=$('header').offsetHeight
+   const margin=demos.has(selector)&&selector!=='#home'?Math.max(0,(innerHeight-header-rect.height)/2):0
+   const target=selector==='footer'?Infinity:rect.top+from-header-margin
+   const to=Math.max(0,Math.min(target,document.documentElement.scrollHeight-innerHeight))
+   if(selector!=='#home'&&to<=from+25){
+    if(demos.has(selector))return arrive(selector)
+    continue
+   }
+   if(Math.abs(to-from)<2)return arrive(selector)
+   const start=performance.now()
+   const duration=Math.min(2400,Math.max(500,Math.abs(to-from)*1.25))
+   function tick(now){
+    if(!running)return
+    const p=Math.min(1,Math.max(0,(now-start)/duration))
+    window.scrollTo({top:from+(to-from)*(.5-.5*Math.cos(Math.PI*p)),behavior:'instant'})
+    if(p<1)frame=requestAnimationFrame(tick)
+    else arrive(selector)
+   }
+   frame=requestAnimationFrame(tick)
+   return
+  }
+  stop()
+ }
+ function start(){
+  if(running)return
+  waiting=false
+  running=true
+  index=0
+  watch.hidden=true
+  document.dispatchEvent(new Event('tourstart'))
+  advance()
+ }
+ watch.onclick=()=>{
+  if(paused){paused=false;controls()}
+  start()
+ }
+ for(const type of ['pointerdown','touchstart','wheel','keydown','click','hashchange','pagehide']){
+  window.addEventListener(type,e=>{
+   if(e.target===watch||e.isTrusted===false)return
+   stop()
+  },{capture:true,passive:true})
+ }
+ document.addEventListener('visibilitychange',()=>{
+  if(document.hidden&&running)stop()
+  else if(!document.hidden&&waiting)auto()
+ })
+ reduced.addEventListener('change',stop)
+ function auto(){
+  if(!waiting||document.hidden)return
+  if(paused||reduced.matches||location.hash&&location.hash!=='#home'||scrollY>2)return stop()
+  start()
+ }
+ document.addEventListener('DOMContentLoaded',()=>requestAnimationFrame(auto),{once:true})
+ return {get running(){return running},register:(selector,count,ms,show)=>demos.set(selector,{count,ms,show})}
+})()
+
 const backdrop=$('#shade'), cards=[...links.querySelectorAll('a')]
 function toggle(open){
  links.inert=!open
@@ -133,11 +225,12 @@ new MutationObserver(waveCalendar).observe($('#calendar'),{childList:true})
   $('#flow-text').textContent=descriptions[i]
  }
  select(0)
- window.addEventListener('click',()=>{machine.dataset.manual='yes'},{capture:true,once:true})
+ portfolioTour.register('#home',buttons.length,1600,select)
+ machine.addEventListener('click',()=>{machine.dataset.manual='yes'})
  buttons.forEach((b,i)=>b.onclick=()=>{select(i);machine.dataset.manual='yes'})
  setInterval(()=>{
-  if(!paused&&!document.hidden&&$('#home').classList.contains('onstage')&&links.inert&&!machine.dataset.manual&&!machine.matches(':focus-within'))select((step+1)%3)
- },4200)
+  if(!portfolioTour.running&&!paused&&!document.hidden&&$('#home').classList.contains('onstage')&&links.inert&&!machine.dataset.manual&&!machine.matches(':focus-within'))select((step+1)%3)
+ },2000)
  diagram.onpointermove=e=>{
   if(paused||e.pointerType!=='mouse')return
   const r=diagram.getBoundingClientRect()
@@ -146,44 +239,3 @@ new MutationObserver(waveCalendar).observe($('#calendar'),{childList:true})
  diagram.onpointerleave=()=>diagram.style.transform=''
 })()
 
-;(()=>{
- const stops=['#skills','#activity','#achievements','#experience','.job-stack','.wellness','#projects','#opensource','#contact']
- const reduced=matchMedia('(prefers-reduced-motion: reduce)')
- let index=0,delay,frame,stopped=false
- function stop(){
-  stopped=true
-  clearTimeout(delay)
-  cancelAnimationFrame(frame)
- }
- for(const type of ['pointerdown','touchstart','wheel','keydown','click','hashchange','pagehide']){
-  window.addEventListener(type,stop,{capture:true,passive:true,once:true})
- }
- document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()})
- reduced.addEventListener('change',stop)
- function advance(){
-  if(stopped||paused||reduced.matches||document.hidden||location.hash)return
-  const from=window.scrollY
-  if(index===0&&from>2)return
-  while(index<stops.length){
-   const selector=stops[index++],section=$(selector)
-   if(!section)continue
-   const top=section.getBoundingClientRect().top+from-$('header').offsetHeight
-   const to=Math.min(top,document.documentElement.scrollHeight-window.innerHeight)
-   if(to<=from+2)continue
-   const start=performance.now()
-   const duration=Math.min(3200,Math.max(900,(to-from)*(selector==='.wellness'?3.2:1.4)))
-   function tick(now){
-    if(stopped||paused)return
-    const p=Math.min(1,Math.max(0,(now-start)/duration))
-    window.scrollTo({top:from+(to-from)*(.5-.5*Math.cos(Math.PI*p)),behavior:'instant'})
-    if(p<1)frame=requestAnimationFrame(tick)
-    else if(index<stops.length)delay=setTimeout(advance,selector==='#skills'||selector==='#projects'?4500:1500)
-   }
-   frame=requestAnimationFrame(tick)
-   return
-  }
- }
- window.addEventListener('load',()=>{
-  if(!stopped&&!paused&&!reduced.matches&&!location.hash)delay=setTimeout(advance,3000)
- },{once:true})
-})()

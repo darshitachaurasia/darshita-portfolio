@@ -7,7 +7,7 @@
  const update=()=>{
   clearTimeout(timer)
   stage.classList.remove('running')
-  if(document.querySelector('.focus-room[open]')||stage.querySelector(':focus-visible')||paused()||manual||hover||!active||document.hidden||document.body.classList.contains('browsing'))return
+  if(portfolioTour.running||document.querySelector('.focus-room[open]')||stage.querySelector(':focus-visible')||paused()||manual||hover||!active||document.hidden||document.body.classList.contains('browsing'))return
   void stage.offsetWidth
   stage.classList.add('running')
   timer=setTimeout(()=>display((current+1)%rows.length),1500)
@@ -23,7 +23,7 @@
  }
  rows.forEach((row,i)=>{
   const button=row.querySelector('button')
-  row.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse'){hover=true;display(i)}})
+  row.addEventListener('pointermove',e=>{if(!portfolioTour.running&&!hover&&e.pointerType==='mouse'){hover=true;display(i)}})
   row.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'){hover=false;update()}})
   row.addEventListener('focusin',()=>{manual=true;display(i)})
   button.onclick=()=>{manual=true;display(i);if(innerWidth<=820&&stage.getBoundingClientRect().top<0)stage.scrollIntoView({block:"start",behavior:paused()?"instant":"smooth"})}
@@ -33,11 +33,14 @@
    rows[(i+(e.key==='ArrowDown'?1:-1)+rows.length)%rows.length].querySelector('button').focus()
   }
  })
- stage.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse'){hover=true;update()}})
+ 
  stage.addEventListener('pointerleave',()=>{hover=false;update()})
  stage.addEventListener('focusin',update);stage.addEventListener('focusout',()=>queueMicrotask(update));document.addEventListener('close',()=>setTimeout(update,0),true)
- window.addEventListener('click',()=>{manual=true;update()},{capture:true,once:true})
- new IntersectionObserver(([entry])=>{active=entry.isIntersecting;update()},{threshold:.2}).observe(stage)
+ portfolioTour.register('.work-stage',rows.length,1500,display)
+ document.addEventListener('tourstart',()=>{manual=false;hover=false;update()})
+ document.addEventListener('tourend',()=>{if(active)manual=true;update()})
+ work.addEventListener('click',()=>{manual=true;update()},{capture:true})
+ new IntersectionObserver(([entry])=>{active=entry.isIntersecting;if(!active){manual=false;hover=false}update()},{threshold:.2}).observe(stage)
  new MutationObserver(update).observe(document.body,{attributes:true,attributeFilter:['class']})
  document.addEventListener('visibilitychange',update)
  display(0)

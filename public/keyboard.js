@@ -166,7 +166,7 @@ for(const button of plate.querySelectorAll('button')){
  button.append(cap)
 }
 // The tour uses the same press, project and lighting as a manual selection.
-let tourDismissed=false
+let visible=false
 let entered=false,timer=null,nextKey=0
 function stopTour(){
  clearTimeout(timer)
@@ -189,21 +189,28 @@ function startTour(delay){
  panel.setAttribute('aria-live','off')
  timer=setTimeout(stepTour,delay)
 }
-window.addEventListener('click',()=>{tourDismissed=true;takeControl()},{capture:true,once:true})
+portfolioTour.register('.console',buttons.length,500,i=>{
+ panel.setAttribute('aria-live','off')
+ select(i,true,true)
+})
+document.addEventListener('tourstart',stopTour)
+document.addEventListener('tourend',()=>{if(visible)takeControl();else stopTour()})
+root.addEventListener('click',takeControl)
 plate.addEventListener('pointerdown',takeControl)
 panel.addEventListener('pointerdown',stopTour)
 $('.evidence').addEventListener('focusin',stopTour)
-$('.evidence').addEventListener('pointerenter',stopTour)
+
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stopTour()})
 const tourObserver=new IntersectionObserver(([entry])=>{
+ visible=entry.isIntersecting&&entry.intersectionRatio>=.2
  if(!entry.isIntersecting){
   entered=false
   nextKey=0
   stopTour()
- }else if(entry.intersectionRatio>=.62&&!tourDismissed&&!entered&&moving()){
-  startTour(980)
- }else if(entry.intersectionRatio<.35&&timer!==null)stopTour()
-},{threshold:[0,.35,.62]})
+ }else if(visible&&!portfolioTour.running&&!entered&&moving()){
+  startTour(380)
+ }else if(!visible&&timer!==null)stopTour()
+},{threshold:[0,.2]})
 tourObserver.observe($('.console'))
 function resetTilt(){
  root.style.removeProperty('--light')
@@ -253,6 +260,7 @@ observer.observe($('.console'))
 document.querySelector('#motion').addEventListener('click',()=>{
  resetTilt()
  stopTour()
+ if(visible&&moving()&&!portfolioTour.running)startTour(380)
  if(!moving())root.getAnimations({subtree:true}).forEach(a=>a.cancel())
 })
 select(0,false)
