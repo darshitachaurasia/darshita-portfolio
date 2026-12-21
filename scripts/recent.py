@@ -3,7 +3,7 @@ import asyncio
 import json
 from pathlib import Path
 
-from activity import DAY, FILE, TODAY, fetch, validate
+from activity import DAY, FILE, TODAY, daily_counts, validate
 
 RECENT = Path("public/recent.json")
 
@@ -32,7 +32,7 @@ async def main():
     async with async_playwright() as pw:
         browser = await pw.chromium.launch(channel="chrome", headless=True)
         try:
-            counts = await fetch(browser, "development")
+            counts = await daily_counts(browser)
         finally:
             await browser.close()
     data = merge(json.loads(FILE.read_text()), json.loads(RECENT.read_text()), counts)
