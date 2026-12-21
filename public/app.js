@@ -74,6 +74,7 @@ const portfolioTour=(()=>{
  }
  watch.onclick=()=>{
   if(paused){paused=false;controls()}
+  window.scrollTo({top:0,behavior:'instant'})
   start()
  }
  for(const type of ['pointerdown','touchstart','wheel','keydown','click','hashchange','pagehide']){
