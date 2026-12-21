@@ -8,6 +8,7 @@ DAY = dt.timedelta(days=1)
 TODAY = dt.datetime.now(ZoneInfo('Asia/Kolkata')).date()
 END = TODAY - DAY
 START = END - 30*DAY
+HISTORY = min(START, TODAY.replace(month=1,day=1))
 
 def validate(data):
     dates = [dt.date.fromisoformat(k) for k in data]
@@ -32,12 +33,15 @@ async def collect(browser, source):
         if source == 'algorithms':
             return await public_calendar(page.request)
         url = {'practice':'https://takeuforward.org/profile/darshita_ch',
+               'coding':'https://www.geeksforgeeks.org/profile/darshitachemgt?tab=activity',
                'contests':'https://www.codechef.com/users/such_yarn_61',
                'development':'https://github.com/darshitachaurasia'}[source]
         response = await page.goto(url,wait_until='domcontentloaded',timeout=45000)
         print(source, 'HTTP',response.status,flush=True)
         if not response.ok:
             raise ValueError('Calendar unavailable')
+        if source == 'coding':
+            return await coding_calendar(page)
         if source == 'development':
             cells = page.locator('td[data-date][data-level]')
             await cells.first.wait_for(state='attached')
@@ -71,6 +75,52 @@ async def collect(browser, source):
         await page.close()
 
 
+def checked_grid(rows, year, total):
+    days = {}
+    for date, count in rows:
+        if not date or (count is not None and (type(count) is not int or count<0)):
+            raise ValueError('Invalid calendar cell')
+        day = dt.date.fromisoformat(date)
+        if day in days and days[day] != (count or 0):
+            raise ValueError('Conflicting cells')
+        days[day] = count or 0
+    if len(days)<330 or sum(days.values())!=total or not all(
+            day.year == year for day,n in days.items() if n):
+        raise ValueError('Calendar total or coverage mismatch')
+    return {day:n for day,n in days.items() if day.year==year and day<=TODAY}
+
+
+async def coding_calendar(page):
+    # Validate the daily values bound to the public chart against its annual heading.
+    await page.locator('rect.ch-subdomain-bg').first.wait_for(state='attached',timeout=18000)
+    for _ in range(10):
+        heading = re.search(r'([\d,]+)\s+Submissions?\s+in\s+Year\s+(\d{4})',
+                            await page.locator('body').inner_text(), re.I)
+        if heading:
+            total,year = int(heading[1].replace(',','')),int(heading[2])
+            rows = await page.locator('rect.ch-subdomain-bg').evaluate_all("""cells => {
+                const fmt=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Kolkata'})
+                return cells.map(cell=>{
+                    const point=cell.__data__ ?? cell.parentElement.__data__
+                    if (!Number.isFinite(point?.t)) return [null,null]
+                    return [fmt.format(new Date(point.t)),point.v ?? null]
+                })
+            }""")
+            try:
+                data=checked_grid(rows,year,total)
+                print('Verified annual submissions:',total,flush=True)
+                return data
+            except ValueError:
+                pass
+        await page.wait_for_timeout(500)
+    if heading:
+        print('Grid check:',len(rows),'cells,',sum(bool(d) for d,n in rows),'dated,',
+              sum(n for d,n in rows if type(n) is int),'submissions, expected',total,flush=True)
+    else:
+        print('Missing annual heading',flush=True)
+    raise ValueError('Unverified annual calendar')
+
+
 async def public_calendar(client):
     query = """query userProfileCalendar($username: String!, $year: Int!) {
       matchedUser(username: $username) {
@@ -95,8 +145,8 @@ async def public_calendar(client):
             raise ValueError('Incomplete calendar')
         if any(d.year!=year or not 0<=v<=100000 for d,v in counts.items()):
             raise ValueError('Unexpected date or count')
-        for i in range((TODAY-START).days+1):
-            day = START + i*DAY
+        for i in range((TODAY-HISTORY).days+1):
+            day = HISTORY + i*DAY
             if day.year==year:
                 result[day]=counts.get(day,0)
     return result
@@ -131,14 +181,19 @@ async def fetch(browser,source):
 
 async def daily_counts(browser):
     # These calendars are disjoint: native practice, coding submissions and development.
-    sources = ['practice','algorithms','contests','development']
+    sources = ['practice','algorithms','contests','development','coding']
     results = await asyncio.gather(*(fetch(browser,s) for s in sources),return_exceptions=True)
     calendars = [r for r in results if isinstance(r,dict)]
     if not calendars:
         raise RuntimeError('No verified calendars')
     print('Available calendars:',len(calendars),'of',len(sources))
-    return {day:sum(c.get(day,0) for c in calendars)
-            for day in set().union(*calendars) if START<=day<=TODAY}
+    # Reconcile older dates only when the new calendar reports actual activity.
+    # Recompute an overlapping total rather than adding submissions to an old total.
+    coding = results[sources.index('coding')]
+    days = {d for d in set().union(*calendars) if START<=d<=TODAY}
+    if isinstance(coding,dict):
+        days.update(d for d,n in coding.items() if n and HISTORY<=d<START)
+    return {d:sum(c.get(d,0) for c in calendars) for d in days}
 
 
 def merge(old,counts,recent):
@@ -147,6 +202,9 @@ def merge(old,counts,recent):
     if dt.date.fromisoformat(max(old))<START:
         raise ValueError('Gap requires backfill')
     result=old.copy()
+    for date,n in counts.items():
+        if date<START and str(date) in old:
+            result[str(date)]=max(old[str(date)],n)
     for index in range((END-START).days+1):
         date=START+index*DAY
         key=str(date)
