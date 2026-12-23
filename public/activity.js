@@ -381,6 +381,8 @@ function show(data){
 const chart=document.querySelector('#calendar'),out=document.querySelector('#day')
 const values=daily.flat()
 document.querySelector('#total').textContent=values.reduce((a,b)=>a+b,0).toLocaleString('en-US')
+const daysLabel=document.querySelector('#active-days')
+if(daysLabel)daysLabel.textContent=values.filter(n=>n>0).length.toLocaleString('en-US')
 let selected=values.indexOf(Math.max(...values))
 function draw(){
  const span=phone.matches?3:tablet.matches?6:12,cells=[]
