@@ -1,0 +1,10 @@
+@font-face{font-family:Space;src:url(/fonts/space-bold.woff);font-display:swap;font-weight:700}
+body{background:#080b09;color:#f6faf7;max-width:760px;margin:auto;padding:0 6vw 48px;font:18px/1.65 Arial,sans-serif}
+header,nav,div{display:flex;gap:14px 24px;flex-wrap:wrap;font-size:16px}
+header{justify-content:space-between;padding:24px 0;border-bottom:1px solid #334137;margin-bottom:clamp(40px,8vw,88px)}
+a,strong{color:#97fe77}a{text-underline-offset:5px}a:hover,a:focus-visible{color:white}
+strong{font:16px monospace;text-transform:uppercase;letter-spacing:.1em}
+h1,h2{font-family:Space,Arial,sans-serif;line-height:1.12;letter-spacing:-.035em;text-wrap:balance}
+h1{font-size:clamp(36px,6vw,64px);margin:14px 0 20px}h2{margin:44px 0 10px;font-size:clamp(24px,4vw,30px)}
+p{color:#c6d1ca;margin:0}h1+p{font-size:1.16em;color:white}
+div{margin:36px 0 52px}nav{border-top:1px solid #334137;padding-top:25px}nav a{color:#cad5cd}
